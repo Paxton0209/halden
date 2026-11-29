@@ -71,7 +71,7 @@ Download [Halden.zip](https://github.com/Paxton0209/halden/releases/latest/downl
 
 | Path | Description |
 | --- | --- |
-| `ttf/` | Halden desktop fonts in three weights, plus standalone Display and Dark fonts for existing projects |
+| `ttf/` | Halden desktop font in Regular, Medium, and SemiBold |
 | `webfonts/` | WOFF2 fonts for the standard, Display, Dark, and Simplified Chinese web families |
 | `fonts.css` | Ready-to-use `@font-face` stylesheet for all three optical families |
 | `index.html` | Interactive live specimen (cockpit cluster, linked 3-weight tester, OLED split comparator, glyph map) |
