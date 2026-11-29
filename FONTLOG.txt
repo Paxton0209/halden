@@ -4,12 +4,17 @@ Basic font information
 ----------------------
 Halden is a modified version of Inter, released under the SIL Open Font License 1.1. Its proportions, widths and spacing were fitted to measurements of typefaces the requester chose. Every outline comes from the open base. No outline, point or kerning pair was taken from any other font.
 
-Use: ui. Scripts: latin.
+Use: UI. Desktop scripts: Latin, Simplified Chinese.
 
 Files: ttf/Halden-Regular.ttf, webfonts/Halden-Regular.woff2, ttf/Halden-Medium.ttf, webfonts/Halden-Medium.woff2, ttf/Halden-SemiBold.ttf, webfonts/Halden-SemiBold.woff2, OFL.txt, FONTLOG.txt, fonts.css, README.md
 
 ChangeLog
 ---------
+2026-11-29 (desktop v1.2.0)
+  1. Combined Halden Latin and Halden SC in one desktop family with Regular, Medium, and SemiBold weights.
+  2. Preserved the Halden v1.1.1 Latin outlines, spacing, kerning, and contextual features, along with the original Halden SC web outlines and spacing. Extended Han coverage with Adobe Source Han Sans CN 2.005 glyphs fitted to the Halden SC proportions and baseline.
+  3. Published the three desktop TTF files in Halden.zip. The website specimen continues to serve the separate WOFF2 fonts.
+
 2026-11-27 (version 1.100)
   1. Base: Inter[opsz,wght].ttf, axes {'opsz': (14.0, 14.0, 32.0), 'wght': (100.0, 400.0, 900.0)}.
   2. Regular: y coordinates from {'opsz': 16.0, 'wght': 385.16}; x per width class from its own location, factors {'lc_straight': 1.03, 'lc_bowl': 1.03, 'lc_round': 1.03, 'lc_diagonal': 1.03, 'lc_narrow': 1.03, 'uc_straight': 1.03, 'uc_round': 1.03, 'uc_diagonal': 1.03, 'uc_wide': 1.0263, 'uc_narrow': 1.03, 'figures': 1.0118}.
