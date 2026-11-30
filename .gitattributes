@@ -1,0 +1,8 @@
+.gitattributes export-ignore
+.nojekyll export-ignore
+assets/ export-ignore
+docs/ export-ignore
+media/ export-ignore
+webfonts/ export-ignore
+fonts.css export-ignore
+index.html export-ignore
