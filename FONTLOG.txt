@@ -10,6 +10,15 @@ Files: ttf/Halden-Regular.ttf, webfonts/Halden-Regular.woff2, ttf/Halden-Medium.
 
 ChangeLog
 ---------
+2026-12-02 (desktop v1.2.4)
+  1. Added procedural top-dot flush seating (top_dot_seating.py) across 1,677 CJK Hanzi (1,709 top-dot joints) in Regular, Medium, and SemiBold desktop TTFs and Halden SC / SC Dark WOFF2 webfonts.
+  2. Eliminated half-seated V-notch overhangs and bridge-fusion blobs at top-dot-to-bar junctions (主, 立, 文, 方, 亡, 充, 衣, 交, 言, 住, 放, 谁, 之, 补, 神, etc.) using G1 tangent-continuous seating while preserving floating semantic dots (六, 关, 美, 兰, 头, 买, 读, 高, 亮, 度, 市).
+  3. Reshaped the overly flat top dot on 主 and 訃 into a centered, upright 21.5-degree stroke matched to each weight's native stroke width and optical cap height; verified 0 winding/overlap errors across all 83,757 CJK glyphs (27,919 x 3 weights).
+
+2026-11-29 (desktop v1.2.3)
+  1. Removed cross-radical welding and added a rigid left-right radical de-pincher to open tight radical channels (~24u) with zero collision or area drift.
+  2. Verified zero winding/self-intersection errors and zero >5% ink anomalies across all 20,289 GB2312 renders.
+
 2026-11-29 (desktop v1.2.0)
   1. Combined Halden Latin and Halden SC in one desktop family with Regular, Medium, and SemiBold weights.
   2. Preserved the Halden v1.1.1 Latin outlines, spacing, kerning, and contextual features, along with the original Halden SC web outlines and spacing. Extended Han coverage with Adobe Source Han Sans CN 2.005 glyphs fitted to the Halden SC proportions and baseline.
