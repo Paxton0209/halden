@@ -3,7 +3,9 @@ Run from the repository root after build_latin.py and build_sc.py."""
 import json, gzip
 from fontTools.ttLib import TTFont
 from fontTools import subset
-V='1.2.5'; WT={'Regular':400,'Medium':500,'SemiBold':600}
+V='1.2.6'
+CACHE_VERSION='3.2.6'
+WT={'Regular':400,'Medium':500,'SemiBold':600}
 import os
 HMI={int(x,16) for x in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hmi_charset.txt')).read().split()}
 for w in WT:
@@ -13,7 +15,7 @@ for w in WT:
         o=subset.Options(); o.flavor='woff2'; o.layout_features=['halt','chws']; o.name_IDs=['*']; o.notdef_outline=True; o.hinting=False
         s=subset.Subsetter(o); s.populate(unicodes=cps); s.subset(f); f.save(f'webfonts/{name}-{w}.woff2')
 def face(fam,url,wt,rng):
-    return f'@font-face {{\n  font-family: "{fam}";\n  src: url("{url}?v={V}") format("woff2");\n  font-weight: {wt}; font-style: normal; font-display: swap;\n  unicode-range: {rng};\n}}\n'
+    return f'@font-face {{\n  font-family: "{fam}";\n  src: url("{url}?v={CACHE_VERSION}") format("woff2");\n  font-weight: {wt}; font-style: normal; font-display: swap;\n  unicode-range: {rng};\n}}\n'
 css=[f"""/* Halden {V} web fonts
    Latin families: Halden (Text, opsz 16), Halden Display (opsz 28), Halden Dark and Halden Display Dark
    (OLED night grade: uniform ~5% stroke reduction; advance widths and kerning identical to the day cut).

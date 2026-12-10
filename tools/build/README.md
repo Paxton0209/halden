@@ -1,4 +1,4 @@
-# Halden build scripts (v1.2.5)
+# Halden build scripts (v1.2.6)
 
 Run every script from the repository root. Requirements: `pip install "fonttools[woff]" uharfbuzz skia-pathops jieba`.
 

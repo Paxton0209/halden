@@ -193,8 +193,34 @@ def check_typography():
         (fail if problems else ok)(f"ttf/Halden-{w}.ttf: {'; '.join(problems) or 'clean'}")
 
 
+
+def check_fraction_four():
+    print("7. closed 4 in precomposed fractions")
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    for p in sorted(glob.glob("ttf/*.ttf") + glob.glob("webfonts/**/*.woff2", recursive=True)):
+        with TTFont(p, lazy=True) as f:
+            cmap = f.getBestCmap()
+            if 0x00BC not in cmap:
+                continue
+            glyf = f["glyf"]
+            quarter = glyf[cmap[0x00BC]]
+            three_quarters = glyf[cmap[0x00BE]] if 0x00BE in cmap else None
+            if not quarter.isComposite() or len(quarter.components) != 3:
+                fail(f"{p}: ¼ must contain three components")
+                continue
+            denominator = quarter.components[-1].glyphName
+            if three_quarters and three_quarters.isComposite() and denominator != three_quarters.components[-1].glyphName:
+                fail(f"{p}: ¼ and ¾ use different denominators")
+                continue
+            glyphs = f.getGlyphSet()
+            pen = DecomposingRecordingPen(glyphs)
+            glyphs[denominator].draw(pen)
+            closed = sum(op == "closePath" for op, _ in pen.value)
+            (ok if closed == 2 else fail)(f"{p}: ¼ denominator has {closed} contours")
+
+
 if __name__ == "__main__":
-    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography):
+    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four):
         step()
     print(f"\n{len(errors)} problem(s)")
     sys.exit(1 if errors else 0)

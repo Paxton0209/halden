@@ -18,6 +18,11 @@ Files:
 
 ChangeLog
 ---------
+2026-12-10 (version 1.206, desktop and web v1.2.6)
+  1. Fixed the denominator in ¼ (U+00BC) to use the same closed 4 as ¾.
+     The fraction advance widths, metrics and OpenType layout are unchanged.
+  2. Added a build fix and regression check for the quarter fraction.
+
 2026-12-10 (version 1.205, desktop and web v1.2.5)
   1. Tabular figures: every .tf digit (including ss01 alternates and three.1.tf) now shares the plus.tf advance in all
      12 Latin cuts and the desktop TTFs. Before, 2/5/7/8 were 7 to 19 units wider, so tabular readouts shifted sideways.

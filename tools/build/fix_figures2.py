@@ -44,18 +44,25 @@ def flip_refs(glyf, name, mapping):
 
 def fix_four_one(f):
     glyf = f["glyf"]
-    if nclosed(f, "four.tf") == nclosed(f, "four"):
-        return False  # already repaired
-    for n in DOUBLE_SWAPPED:
-        if n in glyf.glyphs:
-            flip_refs(glyf, n, FOUR_ONE)
-    for n in f.getGlyphOrder():  # fractions: closed 4
-        g = glyf[n]
-        if g.isComposite() and not n.startswith(("four", "one")):
-            for c in g.components:
-                if c.glyphName == "four.dnom.ss01":
-                    c.glyphName = "four.dnom"
-    return True
+    needs_repair = nclosed(f, "four.tf") != nclosed(f, "four")
+    if needs_repair:
+        for n in DOUBLE_SWAPPED:
+            if n in glyf.glyphs:
+                flip_refs(glyf, n, FOUR_ONE)
+
+    # Fraction components must be checked independently of the tabular fix.
+    # U+00BC maps to onequarter, so filtering by the 'one' name misses it.
+    cmap = f.getBestCmap()
+    fraction_codes = (0x00BC, 0x00BD, 0x00BE, *range(0x2150, 0x2160), 0x2189)
+    for code in fraction_codes:
+        name = cmap.get(code)
+        if name is None or not glyf[name].isComposite():
+            continue
+        for component in glyf[name].components:
+            if component.glyphName == "four.dnom.ss01":
+                component.glyphName = "four.dnom"
+                needs_repair = True
+    return needs_repair
 
 
 def rename_in_gpos(f, mapping):
