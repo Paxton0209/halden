@@ -38,8 +38,8 @@ ChangeLog
   7. Latin web fonts split by script (latin, latin-ext, cyrillic, cyrillic-ext, greek, greek-ext, vietnamese,
      symbols). The specimen now downloads 426 KB of fonts instead of 1,640 KB in English.
   8. Figures: closed 4 by default (open 4 in cv02); curved-flag 1 by default, also in tabular figures, without a
-     foot (straight 1, footed in tabular figures, in cv01); proportional 1+1 kerned -20. Flat-top 3 and straight-tailed 6 and 9
-     stay. ss01 now only rounds 3, 6 and 9, and every ss/cv feature carries a name that matches what it does.
+     foot (straight 1, footed in tabular figures, in cv01); straight-tailed 6 and 9
+     stay. ss01 now only rounds 3, 6 and 9 (see 14), and every ss/cv feature carries a name that matches what it does.
   9. Halden Display and Halden Display Dark map 0-9 to tabular figures by default; pnum restores proportional ones.
  10. Desktop: U+00B7, U+2026 and U+2014 use the Latin glyphs of the web fonts, so Figma and the web match. Inside
      Han text, GSUB locl (script hani) switches them and the curly quotes to full-width Chinese forms; the quotes
@@ -52,6 +52,11 @@ ChangeLog
      L V A W g f d c l B T H N x % ‰ ° ℃ ℉ µ Ω) becomes space.unit at U+202F width.
  11. 、。，：；return to the 1 em grid (advance 1000, was 960). New GPOS halt and chws for Chinese punctuation.
      Halden SC web fonts map the shared characters straight to the Chinese forms and keep halt / chws.
+ 14. Follow-up: round-top 3 by default (flat-top 3 in cv09; ss01 now rounds 6 and 9 only); Cyrillic Ze, Ezh and fractions
+     keep their shapes and kerning moves with the glyphs. Repaired the composites that the 4/1 swap had flipped twice, so
+     tabular, numerator, subscript, squared 4 and the 1/4, 3/4, 4/5 fractions are closed too. Dropped the proportional 1+1
+     kern (11 already matched 18). Capital spacing in 'kern': +30 units (Display +20) between capitals and between a capital
+     and a figure. Display keeps a normal space between two numbers.
 
 2026-12-02 (desktop v1.2.4)
   1. Added procedural top-dot flush seating (top_dot_seating.py) across 1,677 CJK Hanzi (1,709 top-dot joints) in Regular, Medium, and SemiBold desktop TTFs and Halden SC / SC Dark WOFF2 webfonts.
