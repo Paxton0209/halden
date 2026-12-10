@@ -57,6 +57,13 @@ ChangeLog
      tabular, numerator, subscript, squared 4 and the 1/4, 3/4, 4/5 fractions are closed too. Dropped the proportional 1+1
      kern (11 already matched 18). Capital spacing in 'kern': +30 units (Display +20) between capitals and between a capital
      and a figure. Display keeps a normal space between two numbers.
+ 15. Tabular 1 by context, replacing the 11-only rules of item 12: a 1 with a digit on the left only moves toward it,
+     with a digit on the right only moves toward that one, half way when a separator (. , space ° %) sits on the other
+     side, optically centred between two digits or next to a colon. Shifts are solved per cut with an optical-gap
+     model calibrated on Inter's HH/HO/OO (tools/build/digit_spacing.py, fix_tab_ones.py); the cell width never
+     changes. Display narrows a space after a digit only before a unit or at the end of a run.
+ 16. Unit space guard: a space followed by four or more letters (a word: "1 leans", "2 days") keeps its width;
+     units of up to three letters (km, kWh, min, mph) still get the narrow space.
 
 2026-12-02 (desktop v1.2.4)
   1. Added procedural top-dot flush seating (top_dot_seating.py) across 1,677 CJK Hanzi (1,709 top-dot joints) in Regular, Medium, and SemiBold desktop TTFs and Halden SC / SC Dark WOFF2 webfonts.

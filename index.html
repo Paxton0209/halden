@@ -31,12 +31,12 @@ try{
   var files=dark?['HaldenDark-Regular','HaldenDisplayDark-Medium']:['Halden-Regular','HaldenDisplay-Medium'];
   files.forEach(function(f){
     var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';
-    l.href='webfonts/latin/'+f+'.latin.woff2?v=2.2.5';document.head.appendChild(l);
+    l.href='webfonts/latin/'+f+'.latin.woff2?v=3.2.5';document.head.appendChild(l);
   });
 })();
 </script>
-<link rel="stylesheet" href="fonts.css?v=2.2.5">
-<link rel="stylesheet" href="fonts-sc.css?v=2.2.5">
+<link rel="stylesheet" href="fonts.css?v=3.2.5">
+<link rel="stylesheet" href="fonts-sc.css?v=3.2.5">
 <style>
 /* PDS v1.7 surface tokens */
 :root {
@@ -316,7 +316,7 @@ strong[data-i18n-en] {
   outline: none;
 }
 .speed-unit {
-  font: 500 22px/1 var(--display);
+  font: 500 22px/1 var(--font);
   color: var(--text-2);
 }
 .speed-meta {
@@ -353,7 +353,7 @@ strong[data-i18n-en] {
   color: var(--text-2);
 }
 .nav-primary {
-  font-family: var(--display);
+  font-family: var(--font);
   font-size: 32px;
   line-height: 1.2;
   font-weight: 500;
@@ -381,7 +381,7 @@ strong[data-i18n-en] {
   gap: 4px;
 }
 .tele-val {
-  /* 22px is Text territory: like SF (Display from 20pt) and Google Sans (Display from 18pt), Halden Display starts at 28px */
+  /* 22px is Text territory: like SF (Display from 20pt) and Google Sans (Display from 18pt), Halden Display starts at 40px, where its tighter Inter Display spacing reads right */
   font-family: var(--font);
   font-size: 22px;
   line-height: 28px;
@@ -673,7 +673,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 22px;
   transition: opacity 120ms var(--ease);
 }
@@ -682,7 +682,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .detail-item[role="button"]:hover { opacity: .88; }
 .detail-glyph {
-  font-family: var(--display);
+  font-family: var(--font);
   font-size: 32px;
   line-height: 1.15;
   font-weight: 500;
@@ -994,7 +994,7 @@ footer .kbd-hint { margin-left: .3em; }
       </label>
     </div>
     <div class="ch-body">
-      <p class="ch-desc" data-i18n-en="Three weights build one cockpit hierarchy. From 24px up, the tester switches to Halden Display for large readouts." data-i18n-zh="三档字重构成座舱信息层级。字号达到 24px 起，测试区自动切换为 Halden Display，适合大字读数。">Three weights build one cockpit hierarchy. From 24px up, the tester switches to Halden Display for large readouts.</p>
+      <p class="ch-desc" data-i18n-en="Three weights build one cockpit hierarchy. From 40px up, the tester switches to Halden Display for large readouts." data-i18n-zh="三档字重构成座舱信息层级。字号达到 40px 起，测试区自动切换为 Halden Display，适合大字读数。">Three weights build one cockpit hierarchy. From 40px up, the tester switches to Halden Display for large readouts.</p>
       <div class="weights-card" id="weightsCard">
         <div class="wt-row">
           <div class="wt-meta">
@@ -1088,8 +1088,8 @@ footer .kbd-hint { margin-left: .3em; }
             <span class="calt-sample" id="caltSample">--:--:--</span>
           </div>
           <div>
-            <div class="detail-meta"><strong data-i18n-en="Tabular and calt" data-i18n-zh="等宽与居中冒号">Tabular and calt</strong><span class="detail-state" id="caltState">On</span></div>
-            <p class="detail-copy" data-i18n-en="Fixed-width digits with optically centered colons, click to compare." data-i18n-zh="等宽数字配垂直居中冒号，点击可开关对照。">Fixed-width digits with optically centered colons, click to compare.</p>
+            <div class="detail-meta"><strong data-i18n-en="Tabular and calt" data-i18n-zh="等宽与上下文对齐">Tabular and calt</strong><span class="detail-state" id="caltState">On</span></div>
+            <p class="detail-copy" data-i18n-en="Fixed-width digits; colons sit centered and a 1 leans toward its neighbours. Click to compare." data-i18n-zh="等宽数字：冒号垂直居中，1 会向相邻数字靠拢。点击可开关对照。">Fixed-width digits; colons sit centered and a 1 leans toward its neighbours. Click to compare.</p>
           </div>
         </div>
       </div>
@@ -1201,10 +1201,10 @@ const themeBtn = document.getElementById('themeBtn');
 function applyTesterFont() {
   const px = Number(sizeRange.value);
   const isDark = document.documentElement.dataset.theme === 'dark';
-  const fam = px >= 24
+  const fam = px >= 40
     ? (isDark ? '"Halden Display Dark", "Halden Dark", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden Display", "Halden", "Halden SC", -apple-system, sans-serif')
     : (isDark ? '"Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden", "Halden SC", -apple-system, sans-serif');
-  const lh = px >= 24 ? '1.34' : '1.5';
+  const lh = px >= 40 ? '1.34' : '1.5';
   for (const el of wtSamples) {
     el.style.fontSize = px + 'px';
     el.style.fontFamily = fam;
