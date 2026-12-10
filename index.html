@@ -285,68 +285,44 @@ strong[data-i18n-en] {
 .cockpit-grid {
   display: grid;
   grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  grid-template-areas: "speed nav" "status tele";
   min-height: 320px;
 }
-.cockpit-speed {
-  padding: 36px 40px;
-  border-right: 1px solid var(--line);
+/* One grid for both halves: small label above main content on top, one continuous status strip below */
+.cockpit-speed,
+.cockpit-nav {
+  padding: 36px 40px 32px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
 }
-.speed-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font: 400 12px/16px var(--font);
-  color: var(--text-2);
-}
+.cockpit-speed { grid-area: speed; border-right: 1px solid var(--line); }
+.cockpit-nav { grid-area: nav; }
+.cockpit-status { grid-area: status; border-right: 1px solid var(--line); }
+.cockpit-telemetry { grid-area: tele; }
 .speed-readout {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
+  margin-top: 6px;
 }
 .speed-num {
+  /* Static hero readout: proportional figures keep the first digit flush with the label above.
+     A live cluster would keep tabular-nums and right-align the number instead. */
   font-family: var(--display);
   font-size: 88px;
-  line-height: 1;
+  line-height: .9;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: proportional-nums;
+  margin-left: -.04em;
   color: var(--text-1);
   outline: none;
 }
 .speed-unit {
   font: 500 22px/1 var(--font);
   color: var(--text-2);
-}
-.speed-meta {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font: 400 13px/18px var(--font);
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-.speed-meta strong {
-  font-weight: 500;
-  color: var(--text-1);
-}
-.limit-lbl {
-  min-width: 31px;
-}
-
-.cockpit-right {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  min-width: 0;
-}
-.cockpit-nav {
-  padding: 40px 44px 32px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  min-width: 0;
 }
 .nav-kicker {
   font: 400 12px/16px var(--font);
@@ -360,6 +336,7 @@ strong[data-i18n-en] {
   color: var(--text-1);
   font-variant-numeric: tabular-nums;
   outline: none;
+  margin-top: 6px;
 }
 .nav-secondary {
   font: 400 16px/24px var(--font);
@@ -368,17 +345,21 @@ strong[data-i18n-en] {
   outline: none;
 }
 
+.cockpit-status,
 .cockpit-telemetry {
   border-top: 1px solid var(--line);
-  padding: 24px 44px;
+  padding: 22px 40px 24px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 32px;
+  gap: 24px;
 }
+.cockpit-status { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.cockpit-status .tele-val { font-variant-numeric: proportional-nums; } /* static values: flush with their labels */
+.cockpit-telemetry { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .tele-cell {
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 .tele-val {
   /* 22px is Text territory: like SF (Display from 20pt) and Google Sans (Display from 18pt), Halden Display starts at 40px, where its tighter Inter Display spacing reads right */
@@ -584,6 +565,7 @@ input[type="range"]::-moz-range-thumb {
 .curtain-big {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 28px;
   font-size: clamp(20px, 2.6vw, 30px);
   line-height: 1.2;
@@ -866,13 +848,15 @@ footer .kbd-hint { margin-left: .3em; }
   body { padding: 40px 20px 96px; }
   .masthead { gap: 16px; padding-bottom: 36px; }
   .head-title { font-size: 32px; line-height: 38px; }
-  .cockpit-grid { grid-template-columns: 1fr; min-height: 0; }
-  .cockpit-speed { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 24px; gap: 20px; }
+  .cockpit-grid { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "speed" "status" "nav" "tele"; min-height: 0; }
+  .cockpit-speed, .cockpit-status { border-right: 0; }
+  .cockpit-speed { padding: 28px 24px 24px; }
+  .cockpit-status { padding: 18px 24px 20px; }
   .speed-num { font-size: 68px; }
   .speed-unit { font-size: 18px; }
-  .cockpit-nav { padding: 28px 24px; }
+  .cockpit-nav { padding: 28px 24px 24px; border-top: 1px solid var(--line); }
   .nav-primary { font-size: 26px; }
-  .cockpit-telemetry { padding: 20px 24px; gap: 16px; }
+  .cockpit-telemetry { padding: 18px 24px 20px; gap: 16px; }
   .chapter { grid-template-columns: 1fr; gap: 20px; margin-top: 64px; padding-top: 32px; }
   .rail-control { margin-top: 12px; max-width: 220px; }
   .wt-row { padding: 22px 24px; grid-template-columns: 1fr; gap: 8px; }
@@ -941,40 +925,46 @@ footer .kbd-hint { margin-left: .3em; }
   <section class="instrument" aria-label="Halden cockpit specimen">
     <div class="cockpit-grid">
       <div class="cockpit-speed">
-        <div class="speed-top">
-          <span data-i18n-en="Highway assist" data-i18n-zh="领航辅助">Highway assist</span>
-          <span>D</span>
-        </div>
+        <span class="nav-kicker" data-i18n-en="Highway assist" data-i18n-zh="领航辅助">Highway assist</span>
         <div class="speed-readout">
           <span class="speed-num" contenteditable="true" spellcheck="false" aria-label="Editable speed">118</span>
           <span class="speed-unit">km/h</span>
         </div>
-        <div class="speed-meta">
-          <span><span class="limit-lbl" data-i18n-en="Limit" data-i18n-zh="限速">Limit</span> <strong>120</strong></span>
-          <span><span data-i18n-en="Battery" data-i18n-zh="电量">Battery</span> <strong>82%</strong></span>
+      </div>
+
+      <div class="cockpit-nav">
+        <span class="nav-kicker" data-i18n-en="Next maneuver" data-i18n-zh="下一导航动作">Next maneuver</span>
+        <div class="nav-primary" contenteditable="true" spellcheck="false" aria-label="Editable navigation prompt" data-i18n-en="Turn right in 350 m" data-i18n-zh="前方 350 米右转">Turn right in 350 m</div>
+        <div class="nav-secondary" contenteditable="true" spellcheck="false" aria-label="Editable street name" data-i18n-en="West Lake Avenue, Exit 14B" data-i18n-zh="西湖大道，14B 出口">West Lake Avenue, Exit 14B</div>
+      </div>
+
+      <div class="cockpit-status">
+        <div class="tele-cell">
+          <span class="tele-lbl" data-i18n-en="Gear" data-i18n-zh="挡位">Gear</span>
+          <span class="tele-val">D</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-lbl" data-i18n-en="Limit" data-i18n-zh="限速">Limit</span>
+          <span class="tele-val" contenteditable="true" spellcheck="false" aria-label="Editable speed limit">120</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-lbl" data-i18n-en="Battery" data-i18n-zh="电量">Battery</span>
+          <span class="tele-val" contenteditable="true" spellcheck="false" aria-label="Editable battery level">82%</span>
         </div>
       </div>
 
-      <div class="cockpit-right">
-        <div class="cockpit-nav">
-          <span class="nav-kicker" data-i18n-en="Next maneuver" data-i18n-zh="下一导航动作">Next maneuver</span>
-          <div class="nav-primary" contenteditable="true" spellcheck="false" aria-label="Editable navigation prompt" data-i18n-en="Turn right in 350 m" data-i18n-zh="前方 350 米右转">Turn right in 350 m</div>
-          <div class="nav-secondary" contenteditable="true" spellcheck="false" aria-label="Editable street name" data-i18n-en="West Lake Avenue, Exit 14B" data-i18n-zh="西湖大道，14B 出口">West Lake Avenue, Exit 14B</div>
+      <div class="cockpit-telemetry">
+        <div class="tele-cell">
+          <span class="tele-lbl" data-i18n-en="Time" data-i18n-zh="当前时间">Time</span>
+          <span class="tele-val" id="cockpitClock" aria-label="Local time"><span id="clockH">--</span><span class="clock-colon">:</span><span id="clockM">--</span></span>
         </div>
-
-        <div class="cockpit-telemetry">
-          <div class="tele-cell">
-            <span class="tele-val" id="cockpitClock" aria-label="Local time"><span id="clockH">--</span><span class="clock-colon">:</span><span id="clockM">--</span></span>
-            <span class="tele-lbl" data-i18n-en="Time" data-i18n-zh="当前时间">Time</span>
-          </div>
-          <div class="tele-cell">
-            <span class="tele-val" contenteditable="true" spellcheck="false" aria-label="Editable range">420 km</span>
-            <span class="tele-lbl" data-i18n-en="Range" data-i18n-zh="剩余续航">Range</span>
-          </div>
-          <div class="tele-cell">
-            <span class="tele-val" id="cockpitTemp" contenteditable="true" spellcheck="false" aria-label="Editable local temperature">21.5°C</span>
-            <span class="tele-lbl" id="cockpitTempLbl" data-i18n-en="Outside" data-i18n-zh="车外气温">Outside</span>
-          </div>
+        <div class="tele-cell">
+          <span class="tele-lbl" data-i18n-en="Range" data-i18n-zh="剩余续航">Range</span>
+          <span class="tele-val" contenteditable="true" spellcheck="false" aria-label="Editable range">420 km</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-lbl" id="cockpitTempLbl" data-i18n-en="Outside" data-i18n-zh="车外气温">Outside</span>
+          <span class="tele-val" id="cockpitTemp" contenteditable="true" spellcheck="false" aria-label="Editable local temperature">21.5°C</span>
         </div>
       </div>
     </div>
