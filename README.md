@@ -30,10 +30,12 @@ White type on dark OLED panels appears optically heavier than the same glyphs se
 
 ## Anatomy and OpenType details
 
-- **Open apertures and disambiguated defaults:** single-story `a`, single-story `g`, a restrained bottom hook on `l` to separate `I / l / 1` in rapid glances, and open counters on `3`, `4`, `6`, and `9`.
+- **Open apertures and disambiguated defaults:** single-story `a`, single-story `g`, a restrained bottom hook on `l` and a curved-flag `1` to separate `I / l / 1` in rapid glances, a flat-top `3` and straight-tailed `6` and `9` that stay apart from `8` under OLED bloom, and a closed `4`.
 - **Superellipse dots:** continuous-curvature squircle terminals on `i`, `j`, `.`, and `:` that match automotive cockpit icon geometry.
 - **Contextual alignment (`calt`):** colons (`08:45`, `12:54`) and hyphens/en-dashes (`2026-0417`, `08:45–17:30`) automatically center vertically between digits.
-- **Tabular figures (`tnum`):** default figures are proportional for text. Turn on `font-variant-numeric: tabular-nums` for clocks, speedometers and any live value; every digit then shares one advance width in all cuts, so readouts never shift.
+- **Tabular figures (`tnum`):** `Halden Display` and `Halden Display Dark` use tabular figures by default, so speed readouts and clocks never shift; use `font-variant-numeric: proportional-nums` for numbers in headings. In `Halden` and `Halden Dark` figures are proportional for text; turn on `font-variant-numeric: tabular-nums` for live values. Every tabular digit shares one advance width, and the tabular `1` keeps a foot so `11` does not open a gap.
+- **Chinese punctuation:** inside Han text the shared characters `“ ” ‘ ’ … · —` switch to their full-width Chinese forms (`locl`), while English text keeps the Latin forms. `、。，：；` sit on the 1 em grid, and the fonts carry `halt` and `chws`, so browsers can compress adjacent punctuation with `text-spacing-trim`.
+- **Character variants:** `ss01` rounded 3, 6 and 9 · `cv01` straight-flag 1 · `cv02` open 4 · `cv03` curved 6 · `cv04` curved 9 · `cv05` plain l · `cv09` round-top 3 · `cv11` double-story a, plus Inter's `cv06`–`cv08`, `cv10`, `cv12`–`cv14`. Each shows its name in Figma and other apps.
 - **Verified GPOS kerning:** 2,933 glyphs per weight across all 12 static Latin cuts, with restored collision-free kerning shared by each day and night pair.
 
 ![Halden glyph anatomy showing open apertures, superellipse dots, contextual colon alignment, and character set](docs/images/anatomy-characters.png)
@@ -55,6 +57,13 @@ Load `fonts.css` directly, or copy `webfonts/`, `fonts.css` and `fonts-sc.css` i
   font-family: "Halden", "Halden SC", -apple-system, BlinkMacSystemFont, sans-serif;
   font-feature-settings: "calt" 1, "kern" 1;
   letter-spacing: 0;
+  text-autospace: normal;     /* space between Chinese and Latin; Safari needs it set explicitly */
+  text-spacing-trim: normal;  /* compress adjacent Chinese punctuation (uses halt / chws) */
+}
+
+/* Chinese pages: put Halden SC first so “” … · — take their Chinese forms */
+:root:lang(zh) {
+  font-family: "Halden SC", "Halden", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :root[data-theme="dark"] {
@@ -128,6 +137,8 @@ The desktop family preserves the Halden SC outlines used in the specimen and ext
 - **Halden Display Dark（展示 + 深色补偿，400 / 500 / 600）** 夜间车速表、大号数字与标题。
 - **Halden SC / Halden SC Dark（简体中文，400 / 500 / 600）** 每个字重 27,883 字，按字频切片按需加载。`fonts.css` 已含最常用的 1,200 字（覆盖约 89% 日常文字），需要全部汉字时再加 `fonts-sc.css`。
 
-时钟、车速等跳动数字请开启 `font-variant-numeric: tabular-nums`，所有数字等宽，读数不再左右晃动。
+Halden Display 与 Display Dark 默认就是等宽数字，车速、时钟不会晃动；标题里的数字可用 `font-variant-numeric: proportional-nums` 改回比例宽度。正文用的 Halden / Halden Dark 默认比例数字，跳动的数值请开启 `tabular-nums`。数字默认闭口 4、弯旗 1，平顶 3 与直尾 6、9 用于在 OLED 光晕下与 8 区分。
+
+中文排版：在汉字之间，“” ‘’ …… · —— 会自动换成全角中文字形，英文里仍是西文字形；、。，：；回到 1 个字宽的网格；字体带有 `halt` 与 `chws`，浏览器可用 `text-spacing-trim` 压缩相邻标点。中文页面建议把 `Halden SC` 放在字体栈最前（`:root:lang(zh)`），并加上 `text-autospace: normal` 让中英文之间自动留出间距。
 
 默认内置单层 `a` 与 `g`、克制底钩 `l`（降低驾驶扫视下 `I / l / 1` 混淆）、超椭圆圆点，以及 `calt` 上下文冒号居中与等宽数字。采用 [SIL Open Font License 1.1](OFL.txt) 协议，可免费用于个人、商业、网页、桌面与车载 HMI 嵌入。

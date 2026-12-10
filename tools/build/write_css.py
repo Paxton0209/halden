@@ -10,7 +10,7 @@ for w in WT:
     for kind,name in [('day','HaldenSC'),('dark','HaldenSCDark')]:
         cps=HMI
         f=TTFont(f'build/sc_master_{w}_{kind}.ttf')
-        o=subset.Options(); o.flavor='woff2'; o.layout_features=[]; o.name_IDs=['*']; o.notdef_outline=True; o.hinting=False
+        o=subset.Options(); o.flavor='woff2'; o.layout_features=['halt','chws']; o.name_IDs=['*']; o.notdef_outline=True; o.hinting=False
         s=subset.Subsetter(o); s.populate(unicodes=cps); s.subset(f); f.save(f'webfonts/{name}-{w}.woff2')
 def face(fam,url,wt,rng):
     return f'@font-face {{\n  font-family: "{fam}";\n  src: url("{url}?v={V}") format("woff2");\n  font-weight: {wt}; font-style: normal; font-display: swap;\n  unicode-range: {rng};\n}}\n'

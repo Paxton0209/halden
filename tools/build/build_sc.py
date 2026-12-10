@@ -15,7 +15,7 @@ for line in open(os.path.join(os.path.dirname(jieba.__file__),'dict.txt'),encodi
     if len(parts)>=2:
         for c in parts[0]: freq[c]+=int(parts[1])
 src=TTFont(f'ttf/Halden-{w}.ttf'); cmap=src.getBestCmap()
-def is_sc(cp): return (0x2E80<=cp<=0x2FDF) or (0x3000<=cp<=0x303F) or (0x3400<=cp<=0x4DBF) or (0x4E00<=cp<=0x9FFF) or (0xF900<=cp<=0xFAFF) or (0xFE30<=cp<=0xFE4F) or (0xFF00<=cp<=0xFFEF) or (0x3100<=cp<=0x312F) or cp in (0x00B7,0x2014,0x2026)
+def is_sc(cp): return (0x2E80<=cp<=0x2FDF) or (0x3000<=cp<=0x303F) or (0x3400<=cp<=0x4DBF) or (0x4E00<=cp<=0x9FFF) or (0xF900<=cp<=0xFAFF) or (0xFE30<=cp<=0xFE4F) or (0xFF00<=cp<=0xFFEF) or (0x3100<=cp<=0x312F) or cp in (0x00B7,0x2014,0x2026,0x2018,0x2019,0x201C,0x201D)
 cps=[cp for cp in cmap if is_sc(cp)]
 han=[cp for cp in cps if 0x3400<=cp<=0x9FFF or 0xF900<=cp<=0xFAFF]
 punct=[cp for cp in cps if cp not in han]
@@ -30,7 +30,12 @@ while i<len(han):
 master=f'{BUILD}/sc_master_{w}_{"dark" if dark else "day"}.ttf'
 if not os.path.exists(master):
     f=TTFont(f'ttf/Halden-{w}.ttf')
-    opts=subset.Options(); opts.layout_features=[]; opts.name_IDs=['*']; opts.name_languages=['*']; opts.notdef_outline=True; opts.glyph_names=False
+    # in Halden SC the characters Latin and Chinese share map straight to their Chinese forms
+    for t in f['cmap'].tables:
+        for cp,g in {0x00B7:'periodcentered.cjk',0x2026:'ellipsis.cjk',0x2014:'emdash.cjk',0x201C:'quotedblleft.cjk',
+                     0x201D:'quotedblright.cjk',0x2018:'quoteleft.cjk',0x2019:'quoteright.cjk'}.items():
+            if cp in t.cmap and g in f.getGlyphOrder(): t.cmap[cp]=g
+    opts=subset.Options(); opts.layout_features=['halt','chws']; opts.layout_scripts=['hani','DFLT']; opts.name_IDs=['*']; opts.name_languages=['*']; opts.notdef_outline=True; opts.glyph_names=False
     opts.hinting=False
     s=subset.Subsetter(opts); s.populate(unicodes=cps); s.subset(f)
     if dark:
@@ -50,7 +55,7 @@ fname=('HaldenSCDark' if dark else 'HaldenSC')+'-'+w
 ranges=[]
 for n,sl in enumerate(slices):
     f=TTFont(master)
-    opts=subset.Options(); opts.flavor='woff2'; opts.layout_features=[]; opts.name_IDs=['*']; opts.notdef_outline=True; opts.hinting=False
+    opts=subset.Options(); opts.flavor='woff2'; opts.layout_features=['halt','chws']; opts.name_IDs=['*']; opts.notdef_outline=True; opts.hinting=False
     s=subset.Subsetter(opts); s.populate(unicodes=sl); s.subset(f)
     out=f'{outdir}/{fname}.{n}.woff2'; f.flavor='woff2'; f.save(out)
     # compact unicode-range string

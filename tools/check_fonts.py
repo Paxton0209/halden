@@ -9,6 +9,8 @@ Fails (exit 1) when any of these regress:
   4. stylesheets: every url in fonts.css / fonts-sc.css exists, each slice only holds characters in its
      unicode-range, and fonts.css and fonts-sc.css never declare the same character twice for one face
   5. outlines: no self-intersecting or overlapping contours in the Latin web fonts
+  6. typography: Display digits are tabular by default; desktop · … — match the web Latin glyphs; Chinese
+     punctuation sits on the 1 em grid; Han text gets locl (Chinese punctuation forms), halt and chws
 Requires: fonttools[woff], uharfbuzz, skia-pathops
 """
 import glob, io, itertools, os, re, sys
@@ -168,8 +170,31 @@ def check_outlines():
         (ok if not bad else fail)(f"{p}: {len(bad)} glyphs with overlaps {bad[:5]}")
 
 
+def check_typography():
+    print("6. typography")
+    for p in sorted(glob.glob("webfonts/HaldenDisplay*.woff2")):
+        cm = TTFont(p, lazy=True).getBestCmap()
+        bad = [chr(c) for c in range(0x30, 0x3A) if not cm[c].endswith(".tf")]
+        (ok if not bad else fail)(f"{p}: proportional default digits {bad}")
+    for w in WEIGHTS:
+        d, l = TTFont(f"ttf/Halden-{w}.ttf"), TTFont(f"webfonts/Halden-{w}.woff2", lazy=True)
+        dc, lc = d.getBestCmap(), l.getBestCmap()
+        shared = [hex(c) for c in (0x00B7, 0x2026, 0x2014) if d["hmtx"][dc[c]][0] != l["hmtx"][lc[c]][0]]
+        grid = [chr(c) for c in (0x3001, 0x3002, 0xFF0C, 0xFF1A, 0xFF1B) if d["hmtx"][dc[c]][0] != 1000]
+        feats = {}
+        for t in ("GSUB", "GPOS"):
+            tb = d[t].table
+            for sr in tb.ScriptList.ScriptRecord:
+                if sr.ScriptTag == "hani":
+                    feats[t] = {tb.FeatureList.FeatureRecord[i].FeatureTag for i in sr.Script.DefaultLangSys.FeatureIndex}
+        missing = [f for t, f in (("GSUB", "locl"), ("GPOS", "halt"), ("GPOS", "chws")) if f not in feats.get(t, set())]
+        problems = (["shared punctuation differs from web " + ",".join(shared)] if shared else []) + \
+                   (["off-grid " + "".join(grid)] if grid else []) + (["missing " + ",".join(missing)] if missing else [])
+        (fail if problems else ok)(f"ttf/Halden-{w}.ttf: {'; '.join(problems) or 'clean'}")
+
+
 if __name__ == "__main__":
-    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines):
+    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography):
         step()
     print(f"\n{len(errors)} problem(s)")
     sys.exit(1 if errors else 0)
