@@ -4,7 +4,7 @@ import json, gzip
 from fontTools.ttLib import TTFont
 from fontTools import subset
 V='1.2.6'
-CACHE_VERSION='3.2.6'
+CACHE_VERSION='3.2.7'
 WT={'Regular':400,'Medium':500,'SemiBold':600}
 import os
 HMI={int(x,16) for x in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hmi_charset.txt')).read().split()}
