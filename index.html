@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halden</title>
-<meta name="description" content="Halden v1.1, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
+<meta name="description" content="Halden v1.2.5, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Halden">
-<meta property="og:description" content="Halden v1.1, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
+<meta property="og:description" content="Halden v1.2.5, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
 <meta property="og:url" content="https://paxton0209.github.io/halden/">
-<meta property="og:image" content="https://paxton0209.github.io/halden/assets/og-image.png">
+<meta property="og:image" content="https://paxton0209.github.io/halden/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://paxton0209.github.io/halden/assets/og-image.png">
+<meta name="twitter:image" content="https://paxton0209.github.io/halden/assets/og-image.jpg">
 <script>
 try{
   const saved=localStorage.getItem('halden-theme');
@@ -24,12 +24,19 @@ try{
   document.documentElement.dataset.theme=(saved&&saved!==sys)?saved:sys;
 }catch(e){}
 </script>
-<link rel="preload" href="webfonts/Halden-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/Halden-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/HaldenDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/HaldenDisplay-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/HaldenDark-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=9">
+<script>
+// Preload only the Latin slices the first screen needs, for the theme it opens in (URLs match fonts.css exactly).
+(function(){
+  var dark=document.documentElement.dataset.theme==='dark';
+  var files=dark?['HaldenDark-Regular','HaldenDisplayDark-Medium']:['Halden-Regular','HaldenDisplay-Medium'];
+  files.forEach(function(f){
+    var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';
+    l.href='webfonts/latin/'+f+'.latin.woff2?v=1.2.5';document.head.appendChild(l);
+  });
+})();
+</script>
+<link rel="stylesheet" href="fonts.css?v=1.2.5">
+<link rel="stylesheet" href="fonts-sc.css?v=1.2.5">
 <style>
 /* PDS v1.7 surface tokens */
 :root {
@@ -75,7 +82,7 @@ try{
   --oled-bg: #060607;
   --oled-ink: #ededef;
   --font: "Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-  --display: "Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --display: "Halden Display Dark", "Halden Dark", "Halden SC Dark", "Halden SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   color-scheme: dark;
 }
 
@@ -1105,21 +1112,30 @@ footer {
           <span class="cp-status" id="copyStatus" role="status"></span>
         </div>
         <pre id="cssCode">&lt;link rel="stylesheet" href="https://paxton0209.github.io/halden/fonts.css"&gt;
+&lt;!-- Optional: all 27,883 Chinese characters --&gt;
+&lt;link rel="stylesheet" href="https://paxton0209.github.io/halden/fonts-sc.css"&gt;
 
 :root {
   font-family: "Halden", "Halden SC", -apple-system, sans-serif;
   font-feature-settings: "calt" 1;
 }
 :root[data-theme="dark"] {
-  font-family: "Halden Dark", "Halden SC Dark", "Halden", sans-serif;
+  font-family: "Halden Dark", "Halden SC Dark", sans-serif;
+}
+.speed {
+  font-family: "Halden Display", "Halden SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .speed {
+  font-family: "Halden Display Dark", "Halden SC Dark", sans-serif;
 }</pre>
-        <div class="code-foot" data-i18n-en="Paste into your page head and stylesheet to load Halden and Halden Dark automatically." data-i18n-zh="粘贴至页面 head 与样式表，即可自动加载 Halden 与暗夜版 Halden Dark。">Paste into your page head and stylesheet to load Halden and Halden Dark automatically.</div>
+        <div class="code-foot" data-i18n-en="Paste into your page head and stylesheet. Fonts load by script and character, so a page downloads only what it renders. Use tabular-nums for clocks and speed readouts." data-i18n-zh="粘贴至页面 head 与样式表。字体按文字和字符分片按需加载，页面只下载用到的部分。时钟、车速等跳动数字请开启 tabular-nums。">Paste into your page head and stylesheet. Fonts load by script and character, so a page downloads only what it renders. Use tabular-nums for clocks and speed readouts.</div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span data-i18n-en="Halden v1.1, SIL OFL (Press L for language, D for theme)" data-i18n-zh="Halden v1.1，SIL OFL 开源协议（按 L 切换语言，按 D 切换深浅色）">Halden v1.1, SIL OFL (Press L for language, D for theme)</span>
+    <span data-i18n-en="Halden v1.2.5, SIL OFL (Press L for language, D for theme)" data-i18n-zh="Halden v1.2.5，SIL OFL 开源协议（按 L 切换语言，按 D 切换深浅色）">Halden v1.2.5, SIL OFL (Press L for language, D for theme)</span>
     <nav class="social" aria-label="Links">
       <a href="https://github.com/Paxton0209/halden" target="_blank" rel="noopener">GitHub</a>
       <a href="https://x.com/Parker_EV_UX" target="_blank" rel="noopener">X</a>
@@ -1137,7 +1153,7 @@ const GLYPH_ROWS_BY_LANG = {
 
 // Warm all Halden + Halden SC weights so theme & language transitions never flash
 if (document.fonts && document.fonts.load) {
-  for (const fam of ['"Halden"', '"Halden Display"', '"Halden Dark"', '"Halden SC"', '"Halden SC Dark"']) {
+  for (const fam of ['"Halden"', '"Halden Display"', '"Halden Dark"', '"Halden Display Dark"', '"Halden SC"', '"Halden SC Dark"']) {
     for (const wt of ['400', '500', '600']) {
       document.fonts.load(wt + ' 48px ' + fam).catch(() => {});
     }
@@ -1154,7 +1170,7 @@ function applyTesterFont() {
   const px = Number(sizeRange.value);
   const isDark = document.documentElement.dataset.theme === 'dark';
   const fam = px >= 24
-    ? (isDark ? '"Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden Display", "Halden", "Halden SC", -apple-system, sans-serif')
+    ? (isDark ? '"Halden Display Dark", "Halden Dark", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden Display", "Halden", "Halden SC", -apple-system, sans-serif')
     : (isDark ? '"Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden", "Halden SC", -apple-system, sans-serif');
   const lh = px >= 24 ? '1.34' : '1.5';
   for (const el of wtSamples) {

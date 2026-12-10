@@ -6,3 +6,6 @@ media/ export-ignore
 webfonts/ export-ignore
 fonts.css export-ignore
 index.html export-ignore
+fonts-sc.css export-ignore
+tools/ export-ignore
+.github/ export-ignore

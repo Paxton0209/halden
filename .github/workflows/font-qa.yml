@@ -1,0 +1,37 @@
+name: Font QA
+
+on:
+  push:
+    paths: ["ttf/**", "webfonts/**", "fonts*.css", "tools/**", ".github/workflows/font-qa.yml"]
+  pull_request:
+    paths: ["ttf/**", "webfonts/**", "fonts*.css", "tools/**", ".github/workflows/font-qa.yml"]
+  workflow_dispatch:
+
+jobs:
+  halden-checks:
+    name: Halden checks (blocking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "fonttools[woff]" uharfbuzz skia-pathops
+      - run: python3 tools/check_fonts.py
+
+  fontbakery:
+    name: Font Bakery universal profile (report only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install fontbakery
+      - run: fontbakery check-universal --succinct --loglevel WARN --html fontbakery.html webfonts/Halden-*.woff2 webfonts/HaldenDisplay-*.woff2 webfonts/HaldenDark-*.woff2 webfonts/HaldenDisplayDark-*.woff2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fontbakery-report
+          path: fontbakery.html

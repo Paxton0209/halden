@@ -1,0 +1,14 @@
+# Halden build scripts (v1.2.5)
+
+Run every script from the repository root. Requirements: `pip install "fonttools[woff]" uharfbuzz skia-pathops jieba`.
+
+| Step | Script | What it does |
+| --- | --- | --- |
+| 1 | `fix_tnum.py .` | Gives every tabular digit (`*.tf`) the advance of `plus.tf` and re-centres it, in `ttf/` and `webfonts/` |
+| 2 | `build_dark.py` | Builds `HaldenDark-*` and `HaldenDisplayDark-*` from the day cuts: uniform 5%-of-stem thinning (`thin.py`), widths, kerning and features copied unchanged |
+| 3 | `diff_versions.py V123_DIR V124_DIR changed.json` | Lists the Han glyphs that the v1.2.4 top-dot seating changed |
+| 4 | `run_dots.py WEIGHT …` | Restores those glyphs to v1.2.3, then rebuilds each seated top-dot junction from the Source Han Sans CN geometry of the same character (`fix_dots.py`; set `NOTO_CJK_DIR` to a folder with `NotoSansCJK-{Regular,Medium}.ttc`) |
+| 5 | `build_sc.py WEIGHT day|dark webfonts/sc build` | Builds the sliced Halden SC / Halden SC Dark web fonts from the desktop TTFs; `hmi_charset.txt` (the original 622-character cockpit set) goes into the first slice |
+| 6 | `build_latin.py webfonts/X.woff2 webfonts/latin` | Splits each Latin web font by script |
+| 7 | `write_css.py` | Writes `fonts.css`, `fonts-sc.css` and the legacy unsliced `HaldenSC*.woff2` files |
+| 8 | `../check_fonts.py` | QA; the same check runs in GitHub Actions |

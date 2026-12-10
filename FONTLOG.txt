@@ -2,14 +2,42 @@ FONTLOG for Halden
 
 Basic font information
 ----------------------
-Halden is a modified version of Inter, released under the SIL Open Font License 1.1. Its proportions, widths and spacing were fitted to measurements of typefaces the requester chose. Every outline comes from the open base. No outline, point or kerning pair was taken from any other font.
+Halden is a modified version of Inter, released under the SIL Open Font License 1.1. Its proportions, widths and spacing were fitted to target metrics measured from reference interface typefaces; only metrics were measured. Every Latin outline comes from the open Inter base, and no outline, point or kerning pair was taken from any other font. Han glyphs come from Halden SC and Adobe Source Han Sans CN, both under the SIL Open Font License 1.1.
 
-Use: UI. Desktop scripts: Latin, Simplified Chinese.
+Use: UI and automotive HMI. Scripts: Latin, Cyrillic, Greek, Vietnamese, Simplified Chinese.
 
-Files: ttf/Halden-Regular.ttf, webfonts/Halden-Regular.woff2, ttf/Halden-Medium.ttf, webfonts/Halden-Medium.woff2, ttf/Halden-SemiBold.ttf, webfonts/Halden-SemiBold.woff2, OFL.txt, FONTLOG.txt, fonts.css, README.md
+Files:
+  Desktop: ttf/Halden-{Regular,Medium,SemiBold}.ttf (Latin + Simplified Chinese in one family)
+  Web, Latin: webfonts/{Halden,HaldenDisplay,HaldenDark,HaldenDisplayDark}-{Regular,Medium,SemiBold}.woff2,
+    sliced by script in webfonts/latin/
+  Web, Chinese: webfonts/sc/{HaldenSC,HaldenSCDark}-{Regular,Medium,SemiBold}.{0-21}.woff2 (sliced by frequency);
+    webfonts/{HaldenSC,HaldenSCDark}-*.woff2 keep the original 622-character cockpit set for direct links
+  Stylesheets: fonts.css (Latin + first Chinese slices), fonts-sc.css (remaining Chinese slices)
+  QA: tools/check_fonts.py, run by .github/workflows/font-qa.yml
+  Licences: OFL.txt, OFL-Source-Han-Sans.txt
 
 ChangeLog
 ---------
+2026-12-10 (version 1.205, desktop and web v1.2.5)
+  1. Tabular figures: every .tf digit (including ss01 alternates and three.1.tf) now shares the plus.tf advance in all
+     12 Latin cuts and the desktop TTFs. Before, 2/5/7/8 were 7 to 19 units wider, so tabular readouts shifted sideways.
+  2. Halden Dark rebuilt from Halden by uniform stroke thinning (about 5% of the stem: 4.35 / 5.45 / 6.25 units for
+     Regular / Medium / SemiBold). The previous Dark thinned lowercase only; capitals and figures were left at
+     0-2%, and I was identical to the day cut. Advance widths, kerning, GSUB and GDEF are now identical to Halden.
+  3. New Halden Display Dark (Regular, Medium, SemiBold): Halden Display with the same night grade.
+  4. Top-dot junctions: the v1.2.4 seating pass is reverted. 1,590 / 1,556 / 1,455 Han glyphs (Regular / Medium /
+     SemiBold) have their top dot rebuilt from the Source Han Sans CN geometry of the same character (shape, angle,
+     and floating, tip-touching or joined relation to its bar), weight-matched to Halden's stroke. The remaining
+     seated glyphs return to their v1.2.3 outlines, which already matched Source Han. 主 regains its slanted dot.
+  5. Halden SC and Halden SC Dark web fonts now carry the full desktop character set (27,883 per weight), built
+     from the desktop TTFs, split into 22 unicode-range slices: the original 622-character cockpit vocabulary and
+     the most frequent characters first. SC Dark keeps the original night calibration (8 / 8 / 6 units).
+  6. Metadata: Adobe copyright and Reserved Font Name notice added to the Chinese web fonts; fsType 0; vendor
+     PXTY; static names without "VF"; fsSelection REGULAR bit set on SemiBold; usWinAscent/Descent unified per
+     family; version 1.205 everywhere.
+  7. Latin web fonts split by script (latin, latin-ext, cyrillic, cyrillic-ext, greek, greek-ext, vietnamese,
+     symbols). The specimen now downloads 426 KB of fonts instead of 1,640 KB in English.
+
 2026-12-02 (desktop v1.2.4)
   1. Added procedural top-dot flush seating (top_dot_seating.py) across 1,677 CJK Hanzi (1,709 top-dot joints) in Regular, Medium, and SemiBold desktop TTFs and Halden SC / SC Dark WOFF2 webfonts.
   2. Eliminated half-seated V-notch overhangs and bridge-fusion blobs at top-dot-to-bar junctions (主, 立, 文, 方, 亡, 充, 衣, 交, 言, 住, 放, 谁, 之, 补, 神, etc.) using G1 tangent-continuous seating while preserving floating semantic dots (六, 关, 美, 兰, 头, 买, 读, 高, 亮, 度, 市).

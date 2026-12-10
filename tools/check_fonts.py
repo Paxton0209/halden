@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Halden font QA. Run from the repository root:  python3 tools/check_fonts.py
+
+Fails (exit 1) when any of these regress:
+  1. tabular figures: every .tf digit has one advance width per font
+  2. day/night pairs: Halden Dark (and Display Dark) match the day cut in advance widths and kerning
+  3. metadata: one version everywhere, fsType 0, vendor PXTY, copyright present (Adobe notice on Chinese fonts),
+     fsSelection REGULAR bit set, win metrics equal within each family
+  4. stylesheets: every url in fonts.css / fonts-sc.css exists, each slice only holds characters in its
+     unicode-range, and fonts.css and fonts-sc.css never declare the same character twice for one face
+  5. outlines: no self-intersecting or overlapping contours in the Latin web fonts
+Requires: fonttools[woff], uharfbuzz, skia-pathops
+"""
+import glob, io, itertools, os, re, sys
+from fontTools.ttLib import TTFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+DIGITS = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"}
+WEIGHTS = ["Regular", "Medium", "SemiBold"]
+errors = []
+
+
+def fail(msg):
+    errors.append(msg)
+    print("  FAIL", msg)
+
+
+def ok(msg):
+    print("  ok  ", msg)
+
+
+def latin_files():
+    return sorted(glob.glob("ttf/*.ttf")) + sorted(
+        p for p in glob.glob("webfonts/*.woff2") if "SC" not in os.path.basename(p))
+
+
+def check_tnum():
+    print("1. tabular figures")
+    for p in latin_files():
+        f = TTFont(p, lazy=True)
+        hm = f["hmtx"]
+        widths = {hm[g][0] for g in f.getGlyphOrder() if ".tf" in g and g.split(".")[0] in DIGITS}
+        (ok if len(widths) == 1 else fail)(f"{p}: tabular digit widths {sorted(widths)}")
+
+
+def hb_font(path):
+    import uharfbuzz as hb
+    f = TTFont(path)
+    f.flavor = None
+    buf = io.BytesIO()
+    f.save(buf)
+    return hb.Font(hb.Face(buf.getvalue()))
+
+
+def run_width(font, text):
+    import uharfbuzz as hb
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(font, buf, {})
+    return sum(p.x_advance for p in buf.glyph_positions)
+
+
+def check_pairs():
+    print("2. day/night pairs")
+    chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;-–()\"'/ÀéÅçøß"
+    for day, night in [("Halden", "HaldenDark"), ("HaldenDisplay", "HaldenDisplayDark")]:
+        for w in WEIGHTS:
+            a, b = f"webfonts/{day}-{w}.woff2", f"webfonts/{night}-{w}.woff2"
+            if not (os.path.exists(a) and os.path.exists(b)):
+                fail(f"missing {a} or {b}")
+                continue
+            ta, tb = TTFont(a, lazy=True), TTFont(b, lazy=True)
+            if ta.getGlyphOrder() != tb.getGlyphOrder():
+                fail(f"{night}-{w}: glyph order differs from {day}")
+                continue
+            adv = [g for g in ta.getGlyphOrder() if ta["hmtx"][g][0] != tb["hmtx"][g][0]]
+            fa, fb = hb_font(a), hb_font(b)
+            kern = [x + y for x, y in itertools.product(chars, repeat=2)
+                    if run_width(fa, x + y) != run_width(fb, x + y)]
+            (ok if not adv and not kern else fail)(
+                f"{night}-{w}: {len(adv)} advance and {len(kern)} kerning differences vs {day}")
+
+
+def check_meta():
+    print("3. metadata")
+    versions = set()
+    for p in sorted(glob.glob("ttf/*.ttf")) + sorted(glob.glob("webfonts/*.woff2")) + sorted(glob.glob("webfonts/*/*.0.woff2")):
+        f = TTFont(p, lazy=True)
+        n, o = f["name"], f["OS/2"]
+        versions.add(n.getDebugName(5))
+        cp = n.getDebugName(0) or ""
+        problems = []
+        if o.fsType != 0: problems.append(f"fsType {o.fsType}")
+        if o.achVendID != "PXTY": problems.append(f"vendor {o.achVendID!r}")
+        if not cp: problems.append("no copyright")
+        is_cjk = "SC" in os.path.basename(p) or p.startswith("ttf/")
+        if is_cjk and "Adobe" not in cp: problems.append("no Adobe notice")
+        if not o.fsSelection & 0x40: problems.append("REGULAR bit off")
+        if "VF" in (n.getDebugName(1) or ""): problems.append("static font named VF")
+        (fail if problems else ok)(f"{p}: {', '.join(problems) or 'clean'}")
+    (ok if len(versions) == 1 else fail)(f"versions {sorted(versions)}")
+    fams = {}
+    for p in latin_files():
+        fam = re.sub(r"-(Regular|Medium|SemiBold)\..*$", "", p)
+        o = TTFont(p, lazy=True)["OS/2"]
+        fams.setdefault(fam, set()).add((o.usWinAscent, o.usWinDescent))
+    for fam, vals in fams.items():
+        (ok if len(vals) == 1 else fail)(f"{fam}: win metrics {sorted(vals)}")
+
+
+def parse_range(r):
+    out = set()
+    for part in r.replace(" ", "").split(","):
+        part = part[2:]
+        if "-" in part:
+            a, b = part.split("-")
+            out |= set(range(int(a, 16), int(b, 16) + 1))
+        else:
+            out.add(int(part, 16))
+    return out
+
+
+def check_css():
+    print("4. stylesheets")
+    seen = {}
+    pat = re.compile(r'font-family:\s*"([^"]+)";\s*src:\s*url\("([^"?]+)[^"]*"\).*?font-weight:\s*(\d+).*?unicode-range:\s*([^;]+);', re.S)
+    for css in ["fonts.css", "fonts-sc.css"]:
+        faces = pat.findall(open(css, encoding="utf-8").read())
+        missing, leaks, dupes = 0, 0, 0
+        for fam, url, wt, rng in faces:
+            cps = parse_range(rng)
+            key = (fam, wt)
+            dupes += len(seen.setdefault(key, set()) & cps)
+            seen[key] |= cps
+            if not os.path.exists(url):
+                missing += 1
+                continue
+            extra = set(TTFont(url, lazy=True).getBestCmap()) - cps
+            leaks += bool(extra)
+        (ok if not (missing or leaks or dupes) else fail)(
+            f"{css}: {len(faces)} faces, {missing} missing files, {leaks} slices with characters outside their range, "
+            f"{dupes} characters declared twice")
+
+
+def check_outlines():
+    print("5. outlines")
+    import pathops
+    from fontTools.pens.areaPen import AreaPen
+    for p in sorted(p for p in glob.glob("webfonts/*.woff2") if "SC" not in os.path.basename(p)):
+        f = TTFont(p)
+        gs = f.getGlyphSet()
+        bad = []
+        for g in f.getGlyphOrder():
+            gl = f["glyf"][g]
+            if gl.isComposite() or gl.numberOfContours <= 0:
+                continue
+            path = pathops.Path()
+            gs[g].draw(path.getPen())
+            a0 = AreaPen()
+            gs[g].draw(a0)
+            path.simplify(fix_winding=True)
+            a1 = AreaPen()
+            path.draw(a1)
+            if abs(abs(a1.value) - abs(a0.value)) > max(4, 0.002 * abs(a0.value)):
+                bad.append(g)
+        (ok if not bad else fail)(f"{p}: {len(bad)} glyphs with overlaps {bad[:5]}")
+
+
+if __name__ == "__main__":
+    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines):
+        step()
+    print(f"\n{len(errors)} problem(s)")
+    sys.exit(1 if errors else 0)
