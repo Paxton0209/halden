@@ -1,16 +1,34 @@
 # Halden
 
+![Halden, set in Halden Display, with the hooked l selected](docs/images/halden-cover.png)
+
 **An open-source HMI and interface sans-serif with OLED dark-mode optical compensation.** Built for automotive cockpits, design tools, and quiet editorial clarity. Used in [DriveScene Studio](https://www.drivescenestudio.com/), [Dashline](https://paxton0209.github.io/Dashline/), and [Dashnote](https://paxton0209.github.io/dashnote/).
 
 [Open live specimen](https://paxton0209.github.io/halden/) · [Download Halden.zip](https://github.com/Paxton0209/halden/releases/latest/download/Halden.zip) · [Fontlog](FONTLOG.txt) · [中文说明](#中文说明) · [License](OFL.txt)
 
-![Halden living cockpit specimen and three calibrated weights in light mode](docs/images/specimen-overview.png)
-
 ## Why this typeface exists
+
+Halden started with three small problems. A password a seller sent me had a capital `I` and a lowercase `l` that looked like the same bar, so I guessed and guessed wrong. In car HMI, a number and its unit (`120 km/h`) usually end up as two text layers, because a normal space looks far too wide at large sizes. And on my Tesla the speed hops sideways once it passes 100, because a `1` is narrow and a `0` or an `8` is wide. No single font fixed all three, so I built one with Claude and put the fixes into the font file itself.
 
 In a vehicle cockpit, text is read at arm's length in brief glances while the driver's attention stays on the road. Standard editorial fonts often close up at small cluster sizes, leave `I`, `l`, and `1` too close in shape, or bloom optically when rendered white-on-black on dark OLED displays at night.
 
 Halden starts from the open Inter base and fits its proportions, widths, and spacing for interface legibility (`x-height / cap = 0.736`). It stays calm at `letter-spacing: 0em` across light editorial pages and dark cockpit panels without manual tracking fixes.
+
+![Halden living cockpit specimen and three calibrated weights in light mode](docs/images/specimen-overview.png)
+
+## Three things it fixes
+
+**`I`, `l` and `1` look different.** The lowercase `l` has a small hook at the foot, the `1` has a curved flag and no foot, and the capital `I` stays a plain bar, so codes and passwords read correctly at a glance.
+
+![Inter's default I, l and 1 next to Halden's](docs/images/il1.png)
+
+**The space before a unit narrows on its own.** Type `120 km/h` in one text layer. When a unit follows a number, the space becomes narrow, and the unit moves with the number when it changes. A normal word (`2 days`) keeps a normal space.
+
+![A normal space next to Halden's narrow space before km/h](docs/images/unit-space.png)
+
+**Speed readouts stay still.** `Halden Display` uses tabular figures by default, so the readout never changes width. Inside its fixed cell a `1` leans toward its neighbouring digit, so `21.5` no longer reads like `2 1.5`.
+
+![Tabular figures before and after the 1 leans toward its neighbour](docs/images/tabular-one.png)
 
 ## Web optical variants
 
@@ -34,16 +52,21 @@ White type on dark OLED panels appears optically heavier than the same glyphs se
 - **Superellipse dots:** continuous-curvature squircle terminals on `i`, `j`, `.`, and `:` that match automotive cockpit icon geometry.
 - **Contextual alignment (`calt`):** colons (`08:45`, `12:54`) and hyphens/en-dashes (`2026-0417`, `08:45–17:30`) automatically center vertically between digits.
 - **Tabular figures (`tnum`):** `Halden Display` and `Halden Display Dark` use tabular figures by default, so speed readouts and clocks never shift; use `font-variant-numeric: proportional-nums` for numbers in headings. In `Halden` and `Halden Dark` figures are proportional for text; turn on `font-variant-numeric: tabular-nums` for live values. Every tabular digit shares one advance width; the tabular `1` has the same curved flag as the proportional one, without a foot (the footed straight `1` is in `cv01`).
-- **Numbers with units:** type a value and its unit as one string, even at different sizes in one text layer. In `Halden Display` a space after a digit becomes a 0.12 em unit space (`118 km/h`, `21.5 °C`) only when a unit or nothing follows (`14:41 34` and `21.5 · 14:51` keep their spaces); in `Halden` the space narrows to U+202F width when a unit follows (`km`, `m`, `h`, `kW`, `%`, `°` …).
-- **Even tabular 1s:** a foot-less 1 leaves more air in its tabular cell than other digits, so `calt` moves adjacent 1s slightly toward each other inside their cells. `118` reads as evenly spaced as `128`, and the readout's width never changes.
+- **Numbers with units:** type a value and its unit as one string, even at different sizes in one text layer. In `Halden Display` a space after a digit becomes a 0.12 em unit space (`120 km/h`, `21.5 °C`) only when a unit or nothing follows (`14:41 34` and `21.5 · 14:51` keep their spaces); in `Halden` the space narrows to U+202F width when a unit follows (`km`, `m`, `h`, `kW`, `%`, `°` …).
 - **Chinese punctuation:** inside Han text the shared characters `“ ” ‘ ’ … · —` switch to their full-width Chinese forms (`locl`), while English text keeps the Latin forms. `、。，：；` sit on the 1 em grid, and the fonts carry `halt` and `chws`, so browsers can compress adjacent punctuation with `text-spacing-trim`.
 - **Capital spacing:** capitals next to capitals or figures get 3% more room (2% in Display), so codes, plates and acronyms (`K7XQ2P`, `USB-C`) open up without CSS; mixed-case words are untouched.
 - **Text or Display:** use `Halden` up to 39px and `Halden Display` from 40px. SF and Google Sans switch earlier (20 pt and 18 pt), but Halden Display keeps Inter Display's tighter spacing, which reads crowded below 40px.
-- **Tabular 1 by context:** in tabular figures a 1 leans toward its neighbouring digits inside its own cell (`21.5`, `14:51`, `118`, `11:11`), so readouts keep a steady rhythm while every cell keeps its width.
+- **Tabular 1 by context:** a foot-less 1 leaves more air in its tabular cell than other digits, so in tabular figures it leans toward its neighbouring digits inside its own cell (`21.5`, `14:51`, `11:11`). Readouts keep a steady rhythm and every cell keeps its width.
 - **Character variants:** `ss01` rounded 6 and 9 · `cv01` straight-flag 1 · `cv02` open 4 · `cv03` curved 6 · `cv04` curved 9 · `cv05` plain l · `cv09` flat-top 3 · `cv11` double-story a, plus Inter's `cv06`–`cv08`, `cv10`, `cv12`–`cv14`. Each shows its name in Figma and other apps.
 - **Verified GPOS kerning:** 2,933 glyphs per weight across all 12 static Latin cuts, with restored collision-free kerning shared by each day and night pair.
 
 ![Halden glyph anatomy showing open apertures, superellipse dots, contextual colon alignment, and character set](docs/images/anatomy-characters.png)
+
+## Film
+
+[![Halden 1.2.6 film, 22 seconds: a common sans turns into Halden anchor by anchor](media/Halden-1.2.6-Poster.jpg)](media/Halden-1.2.6-Film-22s.mp4)
+
+A 22-second film: a common sans `I l 1` turns into Halden anchor by anchor, the space before `km/h` narrows, and a tabular speed readout holds still while a proportional one jumps.
 
 ## Use it
 
@@ -106,7 +129,7 @@ The zip also holds **Halden Dark** (`HaldenDark-*.ttf`), the OLED night grade wi
 | `tools/` | Font QA checks run by GitHub Actions on every push |
 | `index.html` | Interactive live specimen (cockpit cluster, linked 3-weight tester, OLED split comparator, glyph map) |
 | `docs/images/` | Rendered specimen plates used in this README |
-| `media/` | Halden v1.1 launch film (`Halden-v1.1-Launch-20s.mp4`) and poster |
+| `media/` | Halden 1.2.6 film (`Halden-1.2.6-Film-22s.mp4`) and poster; the v1.1 launch film is kept for reference |
 | `FONTLOG.txt` | Parametric optical fitting metrics, build provenance, and changelog |
 | `OFL.txt`, `OFL-Source-Han-Sans.txt` | SIL Open Font License 1.1 notices |
 
@@ -130,7 +153,7 @@ The desktop family preserves the Halden SC outlines used in the specimen and ext
 
 ## 中文说明
 
-**Halden 是一套面向汽车座舱 HMI 与界面设计的开源无衬线字体，内置深色 OLED 光学补偿版本。** 目前已用于 [DriveScene Studio](https://www.drivescenestudio.com/)、[Dashline](https://paxton0209.github.io/Dashline/) 与 [Dashnote](https://paxton0209.github.io/dashnote/)。
+**Halden 是一套面向汽车座舱 HMI 与界面设计的开源无衬线字体，内置深色 OLED 光学补偿版本。** 起因是三件小事：商家发来的密码里分不清大写 I 和小写 l；车机里数字和单位（120 km/h）之间的普通空格太宽，只好拆成两个文本框；开特斯拉时车速一上三位数，因为数字宽窄不一，整串数字会左右跳。找不到一款字体能同时解决，于是和 Claude 一起做了 Halden，把这些处理直接写进字体文件。 目前已用于 [DriveScene Studio](https://www.drivescenestudio.com/)、[Dashline](https://paxton0209.github.io/Dashline/) 与 [Dashnote](https://paxton0209.github.io/dashnote/)。
 
 桌面版将简体中文、英文和数字合在 **Halden** 一个字族里。下载并解压 ZIP 后安装三个 `Halden-*.ttf`，在 Figma 里选 **Halden**，再选 Regular、Medium 或 SemiBold。已装旧版的用户可以替换同名的三个字重，再重开 Figma。ZIP 里还有夜间版 **Halden Dark**（`HaldenDark-*.ttf`），字宽与 Halden 一致，适合设计深色 / OLED 界面。 [下载 Halden.zip](https://github.com/Paxton0209/halden/releases/latest/download/Halden.zip)
 
@@ -142,7 +165,7 @@ The desktop family preserves the Halden SC outlines used in the specimen and ext
 - **Halden Display Dark（展示 + 深色补偿，400 / 500 / 600）** 夜间车速表、大号数字与标题。
 - **Halden SC / Halden SC Dark（简体中文，400 / 500 / 600）** 每个字重 27,883 字，按字频切片按需加载。`fonts.css` 已含最常用的 1,200 字（覆盖约 89% 日常文字），需要全部汉字时再加 `fonts-sc.css`。
 
-Halden Display 与 Display Dark 默认就是等宽数字，车速、时钟不会晃动；两个 1 相邻时会在各自格子里自动向中间靠拢，“118”和“128”的间距一样均匀。数字和单位可以写在同一个文字图层里：Display 中数字后的空格自动变成约 0.12 个字宽的窄空格（大字号数字配小字号单位也适用），Halden 中数字后紧跟单位时空格自动变窄。标题里的数字可用 `font-variant-numeric: proportional-nums` 改回比例宽度。正文用的 Halden / Halden Dark 默认比例数字，跳动的数值请开启 `tabular-nums`。数字默认闭口 4、弯旗 1，平顶 3 与直尾 6、9 用于在 OLED 光晕下与 8 区分。
+Halden Display 与 Display Dark 默认就是等宽数字，车速、时钟不会晃动；1 会在自己的格子里向相邻的数字靠拢，21.5、14:51 不会再像“2 1.5”“14:5 1”那样断开，格子宽度不变，数字也不会横移。数字和单位可以写在同一个文字图层里：Display 中数字后的空格自动变成约 0.12 个字宽的窄空格（大字号数字配小字号单位也适用），Halden 中数字后紧跟单位时空格自动变窄。标题里的数字可用 `font-variant-numeric: proportional-nums` 改回比例宽度。正文用的 Halden / Halden Dark 默认比例数字，跳动的数值请开启 `tabular-nums`。数字默认闭口 4、弯旗 1，平顶 3 与直尾 6、9 用于在 OLED 光晕下与 8 区分。
 
 中文排版：在汉字之间，“” ‘’ …… · —— 会自动换成全角中文字形，英文里仍是西文字形；、。，：；回到 1 个字宽的网格；字体带有 `halt` 与 `chws`，浏览器可用 `text-spacing-trim` 压缩相邻标点。中文页面建议把 `Halden SC` 放在字体栈最前（`:root:lang(zh)`），并加上 `text-autospace: normal` 让中英文之间自动留出间距。
 
