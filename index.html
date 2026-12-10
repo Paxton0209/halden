@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Halden</title>
-<meta name="description" content="Halden v1.1, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
+<meta name="description" content="Halden v1.2.5, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Halden">
-<meta property="og:description" content="Halden v1.1, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
+<meta property="og:description" content="Halden v1.2.5, an open-source sans-serif for automotive HMI with OLED Dark optical compensation under SIL OFL 1.1.">
 <meta property="og:url" content="https://paxton0209.github.io/halden/">
-<meta property="og:image" content="https://paxton0209.github.io/halden/assets/og-image.png">
+<meta property="og:image" content="https://paxton0209.github.io/halden/assets/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://paxton0209.github.io/halden/assets/og-image.png">
+<meta name="twitter:image" content="https://paxton0209.github.io/halden/assets/og-image.jpg">
 <script>
 try{
   const saved=localStorage.getItem('halden-theme');
@@ -24,12 +24,19 @@ try{
   document.documentElement.dataset.theme=(saved&&saved!==sys)?saved:sys;
 }catch(e){}
 </script>
-<link rel="preload" href="webfonts/Halden-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/Halden-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/HaldenDisplay-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/HaldenDisplay-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="webfonts/HaldenDark-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=9">
+<script>
+// Preload only the Latin slices the first screen needs, for the theme it opens in (URLs match fonts.css exactly).
+(function(){
+  var dark=document.documentElement.dataset.theme==='dark';
+  var files=dark?['HaldenDark-Regular','HaldenDisplayDark-Medium']:['Halden-Regular','HaldenDisplay-Medium'];
+  files.forEach(function(f){
+    var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';
+    l.href='webfonts/latin/'+f+'.latin.woff2?v=3.2.5';document.head.appendChild(l);
+  });
+})();
+</script>
+<link rel="stylesheet" href="fonts.css?v=3.2.5">
+<link rel="stylesheet" href="fonts-sc.css?v=3.2.5">
 <style>
 /* PDS v1.7 surface tokens */
 :root {
@@ -75,8 +82,19 @@ try{
   --oled-bg: #060607;
   --oled-ink: #ededef;
   --font: "Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-  --display: "Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --display: "Halden Display Dark", "Halden Dark", "Halden SC Dark", "Halden SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
   color-scheme: dark;
+}
+
+/* Chinese pages: Halden SC first, so shared punctuation (“” … · —) takes its Chinese form; Latin and digits still come from Halden */
+:root:lang(zh) {
+  --font: "Halden SC", "Halden", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --display: "Halden SC", "Halden Display", "Halden", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --dark: "Halden SC Dark", "Halden Dark", "Halden", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+:root[data-theme="dark"]:lang(zh) {
+  --font: "Halden SC Dark", "Halden Dark", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --display: "Halden SC Dark", "Halden Display Dark", "Halden Dark", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -88,6 +106,8 @@ body {
   letter-spacing: 0;
   font-feature-settings: "calt" 1, "kern" 1;
   font-kerning: normal;
+  text-autospace: normal;
+  text-spacing-trim: normal;
   -webkit-font-smoothing: antialiased;
   padding: 80px 32px 144px;
   transition: background-color .4s, color .4s;
@@ -161,9 +181,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .mast-left { max-width: 640px; }
 .head-title {
-  font: 500 32px/38px var(--display);
+  font: 500 40px/46px var(--display);
   color: var(--text-1);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .lead {
   font: 400 16px/26px var(--font);
@@ -284,11 +304,11 @@ strong[data-i18n-en] {
 .speed-readout {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 .speed-num {
   font-family: var(--display);
-  font-size: 84px;
+  font-size: 88px;
   line-height: 1;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -296,7 +316,7 @@ strong[data-i18n-en] {
   outline: none;
 }
 .speed-unit {
-  font: 400 15px/20px var(--font);
+  font: 500 22px/1 var(--font);
   color: var(--text-2);
 }
 .speed-meta {
@@ -333,7 +353,7 @@ strong[data-i18n-en] {
   color: var(--text-2);
 }
 .nav-primary {
-  font-family: var(--display);
+  font-family: var(--font);
   font-size: 32px;
   line-height: 1.2;
   font-weight: 500;
@@ -357,11 +377,12 @@ strong[data-i18n-en] {
 }
 .tele-cell {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 4px;
 }
 .tele-val {
-  font-family: var(--display);
+  /* 22px is Text territory: like SF (Display from 20pt) and Google Sans (Display from 18pt), Halden Display starts at 40px, where its tighter Inter Display spacing reads right */
+  font-family: var(--font);
   font-size: 22px;
   line-height: 28px;
   font-weight: 500;
@@ -652,7 +673,7 @@ input[type="range"]::-moz-range-thumb {
   padding: 24px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 22px;
   transition: opacity 120ms var(--ease);
 }
@@ -661,7 +682,7 @@ input[type="range"]::-moz-range-thumb {
 }
 .detail-item[role="button"]:hover { opacity: .88; }
 .detail-glyph {
-  font-family: var(--display);
+  font-family: var(--font);
   font-size: 32px;
   line-height: 1.15;
   font-weight: 500;
@@ -826,6 +847,10 @@ footer {
   font: 400 13px/18px var(--font);
   color: var(--text-2);
 }
+footer .kbd-hint { margin-left: .3em; }
+@media (hover: none) {
+  footer .kbd-hint { display: none; }
+}
 .social {
   display: flex;
   align-items: center;
@@ -840,10 +865,11 @@ footer {
 @media (max-width: 760px) {
   body { padding: 40px 20px 96px; }
   .masthead { gap: 16px; padding-bottom: 36px; }
-  .head-title { font-size: 28px; line-height: 34px; }
+  .head-title { font-size: 32px; line-height: 38px; }
   .cockpit-grid { grid-template-columns: 1fr; min-height: 0; }
   .cockpit-speed { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 24px; gap: 20px; }
-  .speed-num { font-size: 64px; }
+  .speed-num { font-size: 68px; }
+  .speed-unit { font-size: 18px; }
   .cockpit-nav { padding: 28px 24px; }
   .nav-primary { font-size: 26px; }
   .cockpit-telemetry { padding: 20px 24px; gap: 16px; }
@@ -925,7 +951,7 @@ footer {
         </div>
         <div class="speed-meta">
           <span><span class="limit-lbl" data-i18n-en="Limit" data-i18n-zh="限速">Limit</span> <strong>120</strong></span>
-          <span>82%</span>
+          <span><span data-i18n-en="Battery" data-i18n-zh="电量">Battery</span> <strong>82%</strong></span>
         </div>
       </div>
 
@@ -968,6 +994,7 @@ footer {
       </label>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="Three weights build one cockpit hierarchy. From 40px up, the tester switches to Halden Display for large readouts." data-i18n-zh="三档字重构成座舱信息层级。字号达到 40px 起，测试区自动切换为 Halden Display，适合大字读数。">Three weights build one cockpit hierarchy. From 40px up, the tester switches to Halden Display for large readouts.</p>
       <div class="weights-card" id="weightsCard">
         <div class="wt-row">
           <div class="wt-meta">
@@ -1036,6 +1063,7 @@ footer {
       <p class="ch-note" data-i18n-en="Clear distinction between similar glyphs" data-i18n-zh="优化相似字形的区分度">Clear distinction between similar glyphs</p>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="Look-alike characters are drawn apart, so I and l in a verification code, or digits beside a unit, read at a glance." data-i18n-zh="形近字符刻意拉开差异，验证码里的 I 与 l、紧贴单位的数字都能一眼分清。">Look-alike characters are drawn apart, so I and l in a verification code, or digits beside a unit, read at a glance.</p>
       <div class="details">
         <div class="detail-item" data-demo="apertures">
           <div class="detail-glyph">
@@ -1060,8 +1088,8 @@ footer {
             <span class="calt-sample" id="caltSample">--:--:--</span>
           </div>
           <div>
-            <div class="detail-meta"><strong data-i18n-en="Tabular and calt" data-i18n-zh="等宽与居中冒号">Tabular and calt</strong><span class="detail-state" id="caltState">On</span></div>
-            <p class="detail-copy" data-i18n-en="Fixed-width digits with optically centered colons, click to compare." data-i18n-zh="等宽数字配垂直居中冒号，点击可开关对照。">Fixed-width digits with optically centered colons, click to compare.</p>
+            <div class="detail-meta"><strong data-i18n-en="Tabular and calt" data-i18n-zh="等宽与上下文对齐">Tabular and calt</strong><span class="detail-state" id="caltState">On</span></div>
+            <p class="detail-copy" data-i18n-en="Fixed-width digits; colons sit centered and a 1 leans toward its neighbours. Click to compare." data-i18n-zh="等宽数字：冒号垂直居中，1 会向相邻数字靠拢。点击可开关对照。">Fixed-width digits; colons sit centered and a 1 leans toward its neighbours. Click to compare.</p>
           </div>
         </div>
       </div>
@@ -1075,6 +1103,7 @@ footer {
       <p class="ch-note" id="glyphReadout" data-i18n-en="Click any glyph to copy" data-i18n-zh="点击任意字符即可复制">Click any glyph to copy</p>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="Latin, figures, symbols and units, plus the Chinese a cockpit uses most. Halden SC covers 27,883 Chinese characters in all." data-i18n-zh="涵盖拉丁字母、数字、符号与单位，以及座舱最常用的汉字。Halden SC 共收录 27,883 个汉字。">Latin, figures, symbols and units, plus the Chinese a cockpit uses most. Halden SC covers 27,883 Chinese characters in all.</p>
       <div class="glyph-field" id="glyphField"><div class="glyph-rows" id="glyphRows"></div></div>
     </div>
   </section>
@@ -1086,6 +1115,7 @@ footer {
       <p class="ch-note" data-i18n-en="Use on any website" data-i18n-zh="一行样式接入任意网页">Use on any website</p>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="One stylesheet for Latin and an optional one for Chinese, each with a Dark family that swaps in without layout shift." data-i18n-zh="拉丁字体一份样式表，中文可选另一份，两者都带 Dark 版本，切换深浅色不产生位移。">One stylesheet for Latin and an optional one for Chinese, each with a Dark family that swaps in without layout shift.</p>
       <div class="code-block">
         <div class="code-head">
           <span class="code-title">HTML and CSS</span>
@@ -1105,21 +1135,39 @@ footer {
           <span class="cp-status" id="copyStatus" role="status"></span>
         </div>
         <pre id="cssCode">&lt;link rel="stylesheet" href="https://paxton0209.github.io/halden/fonts.css"&gt;
+&lt;!-- Optional: all 27,883 Chinese characters --&gt;
+&lt;link rel="stylesheet" href="https://paxton0209.github.io/halden/fonts-sc.css"&gt;
 
 :root {
   font-family: "Halden", "Halden SC", -apple-system, sans-serif;
   font-feature-settings: "calt" 1;
+  text-autospace: normal;     /* space between Chinese and Latin */
+  text-spacing-trim: normal;  /* compress adjacent Chinese punctuation */
 }
 :root[data-theme="dark"] {
-  font-family: "Halden Dark", "Halden SC Dark", "Halden", sans-serif;
+  font-family: "Halden Dark", "Halden SC Dark", sans-serif;
+}
+/* Chinese pages: Chinese forms of “” … · — */
+:root:lang(zh) {
+  font-family: "Halden SC", "Halden", -apple-system, sans-serif;
+}
+:root[data-theme="dark"]:lang(zh) {
+  font-family: "Halden SC Dark", "Halden Dark", sans-serif;
+}
+/* Display figures are tabular by default */
+.speed {
+  font-family: "Halden Display", "Halden SC", sans-serif;
+}
+:root[data-theme="dark"] .speed {
+  font-family: "Halden Display Dark", "Halden SC Dark", sans-serif;
 }</pre>
-        <div class="code-foot" data-i18n-en="Paste into your page head and stylesheet to load Halden and Halden Dark automatically." data-i18n-zh="粘贴至页面 head 与样式表，即可自动加载 Halden 与暗夜版 Halden Dark。">Paste into your page head and stylesheet to load Halden and Halden Dark automatically.</div>
+        <div class="code-foot" data-i18n-en="Paste into your page head and stylesheet. Fonts load by script and character, so a page downloads only what it renders. Use tabular-nums for clocks and speed readouts." data-i18n-zh="粘贴至页面 head 与样式表。字体按文字和字符分片按需加载，页面只下载用到的部分。时钟、车速等跳动数字请开启 tabular-nums。">Paste into your page head and stylesheet. Fonts load by script and character, so a page downloads only what it renders. Use tabular-nums for clocks and speed readouts.</div>
       </div>
     </div>
   </section>
 
   <footer>
-    <span data-i18n-en="Halden v1.1, SIL OFL (Press L for language, D for theme)" data-i18n-zh="Halden v1.1，SIL OFL 开源协议（按 L 切换语言，按 D 切换深浅色）">Halden v1.1, SIL OFL (Press L for language, D for theme)</span>
+    <span><span data-i18n-en="Halden v1.2.5, SIL OFL" data-i18n-zh="Halden v1.2.5，SIL OFL 开源协议">Halden v1.2.5, SIL OFL</span><span class="kbd-hint" data-i18n-en="(Press L for language, D for theme)" data-i18n-zh="（按 L 切换语言，按 D 切换深浅色）">(Press L for language, D for theme)</span></span>
     <nav class="social" aria-label="Links">
       <a href="https://github.com/Paxton0209/halden" target="_blank" rel="noopener">GitHub</a>
       <a href="https://x.com/Parker_EV_UX" target="_blank" rel="noopener">X</a>
@@ -1137,7 +1185,7 @@ const GLYPH_ROWS_BY_LANG = {
 
 // Warm all Halden + Halden SC weights so theme & language transitions never flash
 if (document.fonts && document.fonts.load) {
-  for (const fam of ['"Halden"', '"Halden Display"', '"Halden Dark"', '"Halden SC"', '"Halden SC Dark"']) {
+  for (const fam of ['"Halden"', '"Halden Display"', '"Halden Dark"', '"Halden Display Dark"', '"Halden SC"', '"Halden SC Dark"']) {
     for (const wt of ['400', '500', '600']) {
       document.fonts.load(wt + ' 48px ' + fam).catch(() => {});
     }
@@ -1153,10 +1201,10 @@ const themeBtn = document.getElementById('themeBtn');
 function applyTesterFont() {
   const px = Number(sizeRange.value);
   const isDark = document.documentElement.dataset.theme === 'dark';
-  const fam = px >= 24
-    ? (isDark ? '"Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden Display", "Halden", "Halden SC", -apple-system, sans-serif')
+  const fam = px >= 40
+    ? (isDark ? '"Halden Display Dark", "Halden Dark", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden Display", "Halden", "Halden SC", -apple-system, sans-serif')
     : (isDark ? '"Halden Dark", "Halden", "Halden SC Dark", "Halden SC", -apple-system, sans-serif' : '"Halden", "Halden SC", -apple-system, sans-serif');
-  const lh = px >= 24 ? '1.34' : '1.5';
+  const lh = px >= 40 ? '1.34' : '1.5';
   for (const el of wtSamples) {
     el.style.fontSize = px + 'px';
     el.style.fontFamily = fam;
@@ -1592,11 +1640,11 @@ const langBtn = document.getElementById('langBtn');
 const leadCopy = document.getElementById('leadCopy');
 const LEAD_HTML = {
   en: '<strong>An open-source sans-serif for automotive HMI.</strong> Open counters and refined stroke details for clear reading, used in <a class="ul" href="https://www.drivescenestudio.com/" target="_blank" rel="noopener">DriveScene Studio</a>, <a class="ul" href="https://paxton0209.github.io/Dashline/" target="_blank" rel="noopener">Dashline</a>, and <a class="ul" href="https://paxton0209.github.io/dashnote/" target="_blank" rel="noopener">Dashnote</a>.',
-  zh: '<strong>面向车机座舱的开源无衬线字体。</strong> 优化字怀开口与笔画细节，让信息清晰易辨，已用于 <a class="ul" href="https://www.drivescenestudio.com/" target="_blank" rel="noopener">DriveScene Studio</a>、<a class="ul" href="https://paxton0209.github.io/Dashline/" target="_blank" rel="noopener">Dashline</a> 与 <a class="ul" href="https://paxton0209.github.io/dashnote/" target="_blank" rel="noopener">Dashnote</a>。'
+  zh: '<strong>面向车机座舱的开源无衬线字体。</strong>优化字怀开口与笔画细节，让信息清晰易辨，已用于 <a class="ul" href="https://www.drivescenestudio.com/" target="_blank" rel="noopener">DriveScene Studio</a>、<a class="ul" href="https://paxton0209.github.io/Dashline/" target="_blank" rel="noopener">Dashline</a> 与 <a class="ul" href="https://paxton0209.github.io/dashnote/" target="_blank" rel="noopener">Dashnote</a>。'
 };
 const LEAD_PLAIN = {
   en: 'An open-source sans-serif for automotive HMI. Open counters and refined stroke details for clear reading, used in DriveScene Studio, Dashline, and Dashnote.',
-  zh: '面向车机座舱的开源无衬线字体。 优化字怀开口与笔画细节，让信息清晰易辨，已用于 DriveScene Studio、Dashline 与 Dashnote。'
+  zh: '面向车机座舱的开源无衬线字体。优化字怀开口与笔画细节，让信息清晰易辨，已用于 DriveScene Studio、Dashline 与 Dashnote。'
 };
 
 let currentLang = 'en';

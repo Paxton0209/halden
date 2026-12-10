@@ -18,20 +18,30 @@ Halden starts from the open Inter base and fits its proportions, widths, and spa
 | --- | --- | --- | --- |
 | `Halden` | Regular 400, Medium 500, SemiBold 600 | Text (`opsz = 16`) | UI labels, navigation prompts, settings, light-mode interfaces |
 | `Halden Display` | Regular 400, Medium 500, SemiBold 600 | Display (`opsz = 28`) | Speed readouts, large telemetry numerals, mastheads, headings |
-| `Halden Dark` | Regular 400, Medium 500, SemiBold 600 | OLED Dark Grade (thinned stroke mass, locked widths) | Dark-mode cockpits and OLED screens without layout shift |
+| `Halden Dark` | Regular 400, Medium 500, SemiBold 600 | OLED Dark Grade (uniform ~5% stroke reduction, identical widths and kerning) | Dark-mode cockpits and OLED screens without layout shift |
+| `Halden Display Dark` | Regular 400, Medium 500, SemiBold 600 | Display + OLED Dark Grade | Night speed readouts, large numerals and headings on OLED |
+| `Halden SC` / `Halden SC Dark` | Regular 400, Medium 500, SemiBold 600 | Simplified Chinese, day and OLED night | 27,883 characters per weight, loaded on demand |
 
 ## Day and OLED night
 
-White type on dark OLED panels appears optically heavier than the same glyphs set dark-on-light. `Halden Dark` reduces stroke mass for night readability while locking identical character advance widths to `Halden`, so switching between day and night themes produces zero reflow or horizontal jitter.
+White type on dark OLED panels appears optically heavier than the same glyphs set dark-on-light. `Halden Dark` and `Halden Display Dark` thin every stroke by the same physical amount (about 5% of the stem: capitals, lowercase and figures alike) while keeping advance widths and kerning identical to the day cut, so switching between day and night themes produces zero reflow or horizontal jitter.
 
 ![Halden dark OLED cockpit specimen and Day versus OLED Night optical comparison](docs/images/day-oled-dark.png)
 
 ## Anatomy and OpenType details
 
-- **Open apertures and disambiguated defaults:** single-story `a`, single-story `g`, a restrained bottom hook on `l` to separate `I / l / 1` in rapid glances, and open counters on `3`, `4`, `6`, and `9`.
+- **Open apertures and disambiguated defaults:** single-story `a`, single-story `g`, a restrained bottom hook on `l` and a curved-flag `1` to separate `I / l / 1` in rapid glances, a round-top `3` drawn like its lower bowl, straight-tailed `6` and `9` that stay apart from `8` under OLED bloom, and a closed `4` in every form (tabular, fractions, super- and subscripts).
 - **Superellipse dots:** continuous-curvature squircle terminals on `i`, `j`, `.`, and `:` that match automotive cockpit icon geometry.
-- **Contextual alignment (`calt`) and tabular numerals:** colons (`08:45`, `12:54`) and hyphens/en-dashes (`2026-0417`, `08:45–17:30`) automatically center vertically between digits, with fixed-width figures preventing jitter in live clocks and speedometers.
-- **Verified GPOS kerning:** 2,933 glyphs per weight across all 9 static cuts, with restored collision-free kerning.
+- **Contextual alignment (`calt`):** colons (`08:45`, `12:54`) and hyphens/en-dashes (`2026-0417`, `08:45–17:30`) automatically center vertically between digits.
+- **Tabular figures (`tnum`):** `Halden Display` and `Halden Display Dark` use tabular figures by default, so speed readouts and clocks never shift; use `font-variant-numeric: proportional-nums` for numbers in headings. In `Halden` and `Halden Dark` figures are proportional for text; turn on `font-variant-numeric: tabular-nums` for live values. Every tabular digit shares one advance width; the tabular `1` has the same curved flag as the proportional one, without a foot (the footed straight `1` is in `cv01`).
+- **Numbers with units:** type a value and its unit as one string, even at different sizes in one text layer. In `Halden Display` a space after a digit becomes a 0.12 em unit space (`118 km/h`, `21.5 °C`) only when a unit or nothing follows (`14:41 34` and `21.5 · 14:51` keep their spaces); in `Halden` the space narrows to U+202F width when a unit follows (`km`, `m`, `h`, `kW`, `%`, `°` …).
+- **Even tabular 1s:** a foot-less 1 leaves more air in its tabular cell than other digits, so `calt` moves adjacent 1s slightly toward each other inside their cells. `118` reads as evenly spaced as `128`, and the readout's width never changes.
+- **Chinese punctuation:** inside Han text the shared characters `“ ” ‘ ’ … · —` switch to their full-width Chinese forms (`locl`), while English text keeps the Latin forms. `、。，：；` sit on the 1 em grid, and the fonts carry `halt` and `chws`, so browsers can compress adjacent punctuation with `text-spacing-trim`.
+- **Capital spacing:** capitals next to capitals or figures get 3% more room (2% in Display), so codes, plates and acronyms (`K7XQ2P`, `USB-C`) open up without CSS; mixed-case words are untouched.
+- **Text or Display:** use `Halden` up to 39px and `Halden Display` from 40px. SF and Google Sans switch earlier (20 pt and 18 pt), but Halden Display keeps Inter Display's tighter spacing, which reads crowded below 40px.
+- **Tabular 1 by context:** in tabular figures a 1 leans toward its neighbouring digits inside its own cell (`21.5`, `14:51`, `118`, `11:11`), so readouts keep a steady rhythm while every cell keeps its width.
+- **Character variants:** `ss01` rounded 6 and 9 · `cv01` straight-flag 1 · `cv02` open 4 · `cv03` curved 6 · `cv04` curved 9 · `cv05` plain l · `cv09` flat-top 3 · `cv11` double-story a, plus Inter's `cv06`–`cv08`, `cv10`, `cv12`–`cv14`. Each shows its name in Figma and other apps.
+- **Verified GPOS kerning:** 2,933 glyphs per weight across all 12 static Latin cuts, with restored collision-free kerning shared by each day and night pair.
 
 ![Halden glyph anatomy showing open apertures, superellipse dots, contextual colon alignment, and character set](docs/images/anatomy-characters.png)
 
@@ -39,41 +49,61 @@ White type on dark OLED panels appears optically heavier than the same glyphs se
 
 ### Web
 
-Load `fonts.css` directly or copy `webfonts/` and `fonts.css` into your project:
+Load `fonts.css` directly, or copy `webfonts/`, `fonts.css` and `fonts-sc.css` into your project. Every family is split by script (and Chinese by character frequency) with `unicode-range`, so a page downloads only the slices it renders: a Latin-only page needs about 31 KB per weight.
 
 ```html
 <link rel="stylesheet" href="https://paxton0209.github.io/halden/fonts.css">
+<!-- Optional: all 27,883 Chinese characters. fonts.css already covers the 1,200 most used. -->
+<link rel="stylesheet" href="https://paxton0209.github.io/halden/fonts-sc.css">
 ```
 
 ```css
 :root {
-  font-family: "Halden", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Halden", "Halden SC", -apple-system, BlinkMacSystemFont, sans-serif;
   font-feature-settings: "calt" 1, "kern" 1;
   letter-spacing: 0;
+  text-autospace: normal;     /* space between Chinese and Latin; Safari needs it set explicitly */
+  text-spacing-trim: normal;  /* compress adjacent Chinese punctuation (uses halt / chws) */
+}
+
+/* Chinese pages: put Halden SC first so “” … · — take their Chinese forms */
+:root:lang(zh) {
+  font-family: "Halden SC", "Halden", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 :root[data-theme="dark"] {
-  font-family: "Halden Dark", "Halden", -apple-system, sans-serif;
+  font-family: "Halden Dark", "Halden SC Dark", -apple-system, sans-serif;
 }
 
 .speed-readout,
 h1 {
-  font-family: "Halden Display", "Halden", -apple-system, sans-serif;
+  font-family: "Halden Display", "Halden SC", -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme="dark"] .speed-readout,
+:root[data-theme="dark"] h1 {
+  font-family: "Halden Display Dark", "Halden SC Dark", -apple-system, sans-serif;
 }
 ```
 
 ### Desktop and Figma
 
-Download [Halden.zip](https://github.com/Paxton0209/halden/releases/latest/download/Halden.zip), unzip it, and install the three TTF files on macOS or Windows. In Figma, select **Halden** and choose Regular 400, Medium 500, or SemiBold 600. Each weight supports Simplified Chinese, English, and numerals in the same text layer. If an earlier Halden is installed, replace those three weights and reopen Figma.
+Download [Halden.zip](https://github.com/Paxton0209/halden/releases/latest/download/Halden.zip), unzip it, and install the three `Halden-*.ttf` files on macOS or Windows. In Figma, select **Halden** and choose Regular 400, Medium 500, or SemiBold 600. Each weight supports Simplified Chinese, English, and numerals in the same text layer. If an earlier Halden is installed, replace those three weights and reopen Figma.
+
+The zip also holds **Halden Dark** (`HaldenDark-*.ttf`), the OLED night grade with the same widths, for designing dark screens. Turn on tabular figures (Type details › Numbers › Tabular) for clocks and speed readouts.
 
 ## Repository contents
 
 | Path | Description |
 | --- | --- |
 | `ttf/` | Halden desktop font in Regular, Medium, and SemiBold |
-| `webfonts/` | WOFF2 fonts for the standard, Display, Dark, and Simplified Chinese web families |
-| `fonts.css` | Ready-to-use `@font-face` stylesheet for all three optical families |
+| `webfonts/latin/` | WOFF2 slices (by script) for Halden, Display, Dark and Display Dark |
+| `webfonts/sc/` | WOFF2 slices (by character frequency) for Halden SC and Halden SC Dark |
+| `webfonts/*.woff2` | Unsliced WOFF2 files, kept for projects that reference them directly |
+| `fonts.css` | `@font-face` stylesheet: all Latin families plus the most used Chinese slices |
+| `fonts-sc.css` | Remaining Chinese slices for full Simplified Chinese coverage |
+| `tools/` | Font QA checks run by GitHub Actions on every push |
 | `index.html` | Interactive live specimen (cockpit cluster, linked 3-weight tester, OLED split comparator, glyph map) |
 | `docs/images/` | Rendered specimen plates used in this README |
 | `media/` | Halden v1.1 launch film (`Halden-v1.1-Launch-20s.mp4`) and poster |
@@ -102,12 +132,18 @@ The desktop family preserves the Halden SC outlines used in the specimen and ext
 
 **Halden 是一套面向汽车座舱 HMI 与界面设计的开源无衬线字体，内置深色 OLED 光学补偿版本。** 目前已用于 [DriveScene Studio](https://www.drivescenestudio.com/)、[Dashline](https://paxton0209.github.io/Dashline/) 与 [Dashnote](https://paxton0209.github.io/dashnote/)。
 
-桌面版将简体中文、英文和数字合在 **Halden** 一个字族里。下载并解压 ZIP 后安装三个 TTF 文件，在 Figma 里选 **Halden**，再选 Regular、Medium 或 SemiBold。已装旧版的用户可以替换同名的三个字重，再重开 Figma。 [下载 Halden.zip](https://github.com/Paxton0209/halden/releases/latest/download/Halden.zip)
+桌面版将简体中文、英文和数字合在 **Halden** 一个字族里。下载并解压 ZIP 后安装三个 `Halden-*.ttf`，在 Figma 里选 **Halden**，再选 Regular、Medium 或 SemiBold。已装旧版的用户可以替换同名的三个字重，再重开 Figma。ZIP 里还有夜间版 **Halden Dark**（`HaldenDark-*.ttf`），字宽与 Halden 一致，适合设计深色 / OLED 界面。 [下载 Halden.zip](https://github.com/Paxton0209/halden/releases/latest/download/Halden.zip)
 
 网站可以按场景选用下列 WOFF2 光学版本。
 
 - **Halden（正文，400 / 500 / 600）** 面向常规界面标签、导航提示与浅色页面，默认 `letter-spacing: 0` 即可保持清晰节奏。
 - **Halden Display（展示，400 / 500 / 600）** 面向车速表、大号遥测数字与标题。
-- **Halden Dark（深色 OLED 补偿，400 / 500 / 600）** 针对深色屏白字发虚问题减薄笔画重量，同时锁死字符宽度，日夜切换时页面零抖动。
+- **Halden Dark（深色 OLED 补偿，400 / 500 / 600）** 针对深色屏白字发虚问题，大写、小写、数字统一减薄约 5% 笔画，字宽和字偶距与日间版完全一致，日夜切换时页面零抖动。
+- **Halden Display Dark（展示 + 深色补偿，400 / 500 / 600）** 夜间车速表、大号数字与标题。
+- **Halden SC / Halden SC Dark（简体中文，400 / 500 / 600）** 每个字重 27,883 字，按字频切片按需加载。`fonts.css` 已含最常用的 1,200 字（覆盖约 89% 日常文字），需要全部汉字时再加 `fonts-sc.css`。
+
+Halden Display 与 Display Dark 默认就是等宽数字，车速、时钟不会晃动；两个 1 相邻时会在各自格子里自动向中间靠拢，“118”和“128”的间距一样均匀。数字和单位可以写在同一个文字图层里：Display 中数字后的空格自动变成约 0.12 个字宽的窄空格（大字号数字配小字号单位也适用），Halden 中数字后紧跟单位时空格自动变窄。标题里的数字可用 `font-variant-numeric: proportional-nums` 改回比例宽度。正文用的 Halden / Halden Dark 默认比例数字，跳动的数值请开启 `tabular-nums`。数字默认闭口 4、弯旗 1，平顶 3 与直尾 6、9 用于在 OLED 光晕下与 8 区分。
+
+中文排版：在汉字之间，“” ‘’ …… · —— 会自动换成全角中文字形，英文里仍是西文字形；、。，：；回到 1 个字宽的网格；字体带有 `halt` 与 `chws`，浏览器可用 `text-spacing-trim` 压缩相邻标点。中文页面建议把 `Halden SC` 放在字体栈最前（`:root:lang(zh)`），并加上 `text-autospace: normal` 让中英文之间自动留出间距。
 
 默认内置单层 `a` 与 `g`、克制底钩 `l`（降低驾驶扫视下 `I / l / 1` 混淆）、超椭圆圆点，以及 `calt` 上下文冒号居中与等宽数字。采用 [SIL Open Font License 1.1](OFL.txt) 协议，可免费用于个人、商业、网页、桌面与车载 HMI 嵌入。

@@ -2,14 +2,69 @@ FONTLOG for Halden
 
 Basic font information
 ----------------------
-Halden is a modified version of Inter, released under the SIL Open Font License 1.1. Its proportions, widths and spacing were fitted to measurements of typefaces the requester chose. Every outline comes from the open base. No outline, point or kerning pair was taken from any other font.
+Halden is a modified version of Inter, released under the SIL Open Font License 1.1. Its proportions, widths and spacing were fitted to target metrics measured from reference interface typefaces; only metrics were measured. Every Latin outline comes from the open Inter base, and no outline, point or kerning pair was taken from any other font. Han glyphs come from Halden SC and Adobe Source Han Sans CN, both under the SIL Open Font License 1.1.
 
-Use: UI. Desktop scripts: Latin, Simplified Chinese.
+Use: UI and automotive HMI. Scripts: Latin, Cyrillic, Greek, Vietnamese, Simplified Chinese.
 
-Files: ttf/Halden-Regular.ttf, webfonts/Halden-Regular.woff2, ttf/Halden-Medium.ttf, webfonts/Halden-Medium.woff2, ttf/Halden-SemiBold.ttf, webfonts/Halden-SemiBold.woff2, OFL.txt, FONTLOG.txt, fonts.css, README.md
+Files:
+  Desktop: ttf/Halden-{Regular,Medium,SemiBold}.ttf (Latin + Simplified Chinese in one family)
+  Web, Latin: webfonts/{Halden,HaldenDisplay,HaldenDark,HaldenDisplayDark}-{Regular,Medium,SemiBold}.woff2,
+    sliced by script in webfonts/latin/
+  Web, Chinese: webfonts/sc/{HaldenSC,HaldenSCDark}-{Regular,Medium,SemiBold}.{0-21}.woff2 (sliced by frequency);
+    webfonts/{HaldenSC,HaldenSCDark}-*.woff2 keep the original 622-character cockpit set for direct links
+  Stylesheets: fonts.css (Latin + first Chinese slices), fonts-sc.css (remaining Chinese slices)
+  QA: tools/check_fonts.py, run by .github/workflows/font-qa.yml
+  Licences: OFL.txt, OFL-Source-Han-Sans.txt
 
 ChangeLog
 ---------
+2026-12-10 (version 1.205, desktop and web v1.2.5)
+  1. Tabular figures: every .tf digit (including ss01 alternates and three.1.tf) now shares the plus.tf advance in all
+     12 Latin cuts and the desktop TTFs. Before, 2/5/7/8 were 7 to 19 units wider, so tabular readouts shifted sideways.
+  2. Halden Dark rebuilt from Halden by uniform stroke thinning (about 5% of the stem: 4.35 / 5.45 / 6.25 units for
+     Regular / Medium / SemiBold). The previous Dark thinned lowercase only; capitals and figures were left at
+     0-2%, and I was identical to the day cut. Advance widths, kerning, GSUB and GDEF are now identical to Halden.
+  3. New Halden Display Dark (Regular, Medium, SemiBold): Halden Display with the same night grade.
+  4. Top-dot junctions: the v1.2.4 seating pass is reverted. 1,590 / 1,556 / 1,455 Han glyphs (Regular / Medium /
+     SemiBold) have their top dot rebuilt from the Source Han Sans CN geometry of the same character (shape, angle,
+     and floating, tip-touching or joined relation to its bar), weight-matched to Halden's stroke. The remaining
+     seated glyphs return to their v1.2.3 outlines, which already matched Source Han. 主 regains its slanted dot.
+  5. Halden SC and Halden SC Dark web fonts now carry the full desktop character set (27,883 per weight), built
+     from the desktop TTFs, split into 22 unicode-range slices: the original 622-character cockpit vocabulary and
+     the most frequent characters first. SC Dark keeps the original night calibration (8 / 8 / 6 units).
+  6. Metadata: Adobe copyright and Reserved Font Name notice added to the Chinese web fonts; fsType 0; vendor
+     PXTY; static names without "VF"; fsSelection REGULAR bit set on SemiBold; usWinAscent/Descent unified per
+     family; version 1.205 everywhere.
+  7. Latin web fonts split by script (latin, latin-ext, cyrillic, cyrillic-ext, greek, greek-ext, vietnamese,
+     symbols). The specimen now downloads 426 KB of fonts instead of 1,640 KB in English.
+  8. Figures: closed 4 by default (open 4 in cv02); curved-flag 1 by default, also in tabular figures, without a
+     foot (straight 1, footed in tabular figures, in cv01); straight-tailed 6 and 9
+     stay. ss01 now only rounds 3, 6 and 9 (see 14), and every ss/cv feature carries a name that matches what it does.
+  9. Halden Display and Halden Display Dark map 0-9 to tabular figures by default; pnum restores proportional ones.
+ 10. Desktop: U+00B7, U+2026 and U+2014 use the Latin glyphs of the web fonts, so Figma and the web match. Inside
+     Han text, GSUB locl (script hani) switches them and the curly quotes to full-width Chinese forms; the quotes
+     come from Source Han Sans CN, weight- and baseline-matched. The Chinese em dash spans the full em so ——
+     reads as one line.
+ 12. Tabular 1s: calt moves adjacent tabular 1s toward each other inside their own cells (advance unchanged), so
+     11 opens no wider than 18: 11 -> first +a; x11 -> +a/2, -a/2; 111 -> +a, +a/2 (a = 120-135 units by cut).
+ 13. Unit spacing: in Halden Display any space after a digit becomes space.unit (120 units), which also works when a
+     large number and a small unit sit in one text layer; in Halden a space between a digit and a unit (k m M h s
+     L V A W g f d c l B T H N x % ‰ ° ℃ ℉ µ Ω) becomes space.unit at U+202F width.
+ 11. 、。，：；return to the 1 em grid (advance 1000, was 960). New GPOS halt and chws for Chinese punctuation.
+     Halden SC web fonts map the shared characters straight to the Chinese forms and keep halt / chws.
+ 14. Follow-up: round-top 3 by default (flat-top 3 in cv09; ss01 now rounds 6 and 9 only); Cyrillic Ze, Ezh and fractions
+     keep their shapes and kerning moves with the glyphs. Repaired the composites that the 4/1 swap had flipped twice, so
+     tabular, numerator, subscript, squared 4 and the 1/4, 3/4, 4/5 fractions are closed too. Dropped the proportional 1+1
+     kern (11 already matched 18). Capital spacing in 'kern': +30 units (Display +20) between capitals and between a capital
+     and a figure. Display keeps a normal space between two numbers.
+ 15. Tabular 1 by context, replacing the 11-only rules of item 12: a 1 with a digit on the left only moves toward it,
+     with a digit on the right only moves toward that one, half way when a separator (. , space ° %) sits on the other
+     side, optically centred between two digits or next to a colon. Shifts are solved per cut with an optical-gap
+     model calibrated on Inter's HH/HO/OO (tools/build/digit_spacing.py, fix_tab_ones.py); the cell width never
+     changes. Display narrows a space after a digit only before a unit or at the end of a run.
+ 16. Unit space guard: a space followed by four or more letters (a word: "1 leans", "2 days") keeps its width;
+     units of up to three letters (km, kWh, min, mph) still get the narrow space.
+
 2026-12-02 (desktop v1.2.4)
   1. Added procedural top-dot flush seating (top_dot_seating.py) across 1,677 CJK Hanzi (1,709 top-dot joints) in Regular, Medium, and SemiBold desktop TTFs and Halden SC / SC Dark WOFF2 webfonts.
   2. Eliminated half-seated V-notch overhangs and bridge-fusion blobs at top-dot-to-bar junctions (主, 立, 文, 方, 亡, 充, 衣, 交, 言, 住, 放, 谁, 之, 补, 神, etc.) using G1 tangent-continuous seating while preserving floating semantic dots (六, 关, 美, 兰, 头, 买, 读, 高, 亮, 度, 市).

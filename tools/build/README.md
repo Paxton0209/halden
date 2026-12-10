@@ -1,0 +1,20 @@
+# Halden build scripts (v1.2.5)
+
+Run every script from the repository root. Requirements: `pip install "fonttools[woff]" uharfbuzz skia-pathops jieba`.
+
+| Step | Script | What it does |
+| --- | --- | --- |
+| 1 | `fix_tnum.py .` | Gives every tabular digit (`*.tf`) the advance of `plus.tf` and re-centres it, in `ttf/` and `webfonts/` |
+| 2 | `build_dark.py` | Builds `HaldenDark-*` and `HaldenDisplayDark-*` from the day cuts: uniform 5%-of-stem thinning (`thin.py`), widths, kerning and features copied unchanged |
+| 3 | `diff_versions.py V123_DIR V124_DIR changed.json` | Lists the Han glyphs that the v1.2.4 top-dot seating changed |
+| 4 | `run_dots.py WEIGHT …` | Restores those glyphs to v1.2.3, then rebuilds each seated top-dot junction from the Source Han Sans CN geometry of the same character (`fix_dots.py`; set `NOTO_CJK_DIR` to a folder with `NotoSansCJK-{Regular,Medium}.ttc`) |
+| 4b | `fix_digits.py FONT…`, then `fix_one_tf.py FONT ORIGINAL` | Closed 4, curved 1 (also tabular, via `one_tf_nofoot.py`), named ss/cv features, Display tabular by default (Text, Display and desktop; rebuild Dark after) |
+| 4d | `fix_ones_units.py FONT…`, then `display_unit_space.py` and `display_unit_space_keep.py` on Display | Optical spacing of adjacent tabular 1s, unit space after digits (but not between two numbers) |
+| 4f | `fix_tab_ones.py FONT…` (Text, Display, desktop), then `display_unit_space_keep.py` on Display; `digit_spacing.py FONT [features]` prints the optical-gap matrix | Tabular 1 shifts inside its cell by context |
+| 4g | `unit_word_guard.py FONT…` (Text, Display, desktop) | A word after a number keeps a normal space |
+| 4e | `fix_figures2.py FONT…` (Text, Display, desktop; rebuild Dark after) | Round-top 3 default, repairs 4/1 composites, drops the 1+1 kern, re-centres tabular 3/4, capital spacing |
+| 4c | `fix_punct.py WEIGHT ttf/Halden-W.ttf webfonts/Halden-W.woff2`, then `fix_emdash_cjk.py` | Desktop punctuation: Latin · … —, Chinese forms via locl in Han text, full-width quotes, 1 em grid, halt and chws |
+| 5 | `build_sc.py WEIGHT day|dark webfonts/sc build` | Builds the sliced Halden SC / Halden SC Dark web fonts from the desktop TTFs; `hmi_charset.txt` (the original 622-character cockpit set) goes into the first slice |
+| 6 | `build_latin.py webfonts/X.woff2 webfonts/latin` | Splits each Latin web font by script |
+| 7 | `write_css.py` | Writes `fonts.css`, `fonts-sc.css` and the legacy unsliced `HaldenSC*.woff2` files |
+| 8 | `../check_fonts.py` | QA; the same check runs in GitHub Actions |
