@@ -11,6 +11,8 @@ Fails (exit 1) when any of these regress:
   5. outlines: no self-intersecting or overlapping contours in the Latin web fonts
   6. typography: Display digits are tabular by default; desktop · … — match the web Latin glyphs; Chinese
      punctuation sits on the 1 em grid; Han text gets locl (Chinese punctuation forms), halt and chws
+  7. the ¼ denominator uses the closed 4
+  8. tabular 1 before a decimal point: 21.5 keeps the width of 22.5 and no wide gap opens after the 1
 Requires: fonttools[woff], uharfbuzz, skia-pathops
 """
 import glob, io, itertools, os, re, sys
@@ -219,8 +221,28 @@ def check_fraction_four():
             (ok if closed == 2 else fail)(f"{p}: ¼ denominator has {closed} contours")
 
 
+def check_one_point():
+    print("8. tabular 1 before a decimal point")
+    import uharfbuzz as hb
+    from fontTools.pens.boundsPen import BoundsPen
+    for p in latin_files():
+        f = TTFont(p); font = hb_font(p); gs = f.getGlyphSet()
+        def ink(text):
+            buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties()
+            hb.shape(font, buf, {"tnum": True, "calt": True, "kern": True})
+            x, boxes = 0, []
+            for i, q in zip(buf.glyph_infos, buf.glyph_positions):
+                bp = BoundsPen(gs); gs[f.getGlyphName(i.codepoint)].draw(bp)
+                boxes.append((x + q.x_offset + bp.bounds[0], x + q.x_offset + bp.bounds[2])); x += q.x_advance
+            return [b[0] - a[1] for a, b in zip(boxes, boxes[1:])], x
+        (g21, g1p, gp5), w1 = ink("21.5")
+        _, w2 = ink("22.5")
+        good = w1 == w2 and g1p < 1.25 * gp5
+        (ok if good else fail)(f"{p}: 21.5 gaps {round(g21)} / {round(g1p)} / {round(gp5)}, width {w1} vs 22.5 {w2}")
+
+
 if __name__ == "__main__":
-    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four):
+    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four, check_one_point):
         step()
     print(f"\n{len(errors)} problem(s)")
     sys.exit(1 if errors else 0)
