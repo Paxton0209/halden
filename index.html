@@ -181,9 +181,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .mast-left { max-width: 640px; }
 .head-title {
-  font: 500 32px/38px var(--display);
+  font: 500 40px/46px var(--display);
   color: var(--text-1);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .lead {
   font: 400 16px/26px var(--font);
@@ -304,11 +304,11 @@ strong[data-i18n-en] {
 .speed-readout {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
 }
 .speed-num {
   font-family: var(--display);
-  font-size: 84px;
+  font-size: 88px;
   line-height: 1;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -316,7 +316,7 @@ strong[data-i18n-en] {
   outline: none;
 }
 .speed-unit {
-  font: 400 15px/20px var(--font);
+  font: 500 22px/1 var(--display);
   color: var(--text-2);
 }
 .speed-meta {
@@ -377,7 +377,7 @@ strong[data-i18n-en] {
 }
 .tele-cell {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 4px;
 }
 .tele-val {
@@ -847,6 +847,10 @@ footer {
   font: 400 13px/18px var(--font);
   color: var(--text-2);
 }
+footer .kbd-hint { margin-left: .3em; }
+@media (hover: none) {
+  footer .kbd-hint { display: none; }
+}
 .social {
   display: flex;
   align-items: center;
@@ -861,10 +865,11 @@ footer {
 @media (max-width: 760px) {
   body { padding: 40px 20px 96px; }
   .masthead { gap: 16px; padding-bottom: 36px; }
-  .head-title { font-size: 28px; line-height: 34px; }
+  .head-title { font-size: 32px; line-height: 38px; }
   .cockpit-grid { grid-template-columns: 1fr; min-height: 0; }
   .cockpit-speed { border-right: 0; border-bottom: 1px solid var(--line); padding: 28px 24px; gap: 20px; }
-  .speed-num { font-size: 64px; }
+  .speed-num { font-size: 68px; }
+  .speed-unit { font-size: 18px; }
   .cockpit-nav { padding: 28px 24px; }
   .nav-primary { font-size: 26px; }
   .cockpit-telemetry { padding: 20px 24px; gap: 16px; }
@@ -946,7 +951,7 @@ footer {
         </div>
         <div class="speed-meta">
           <span><span class="limit-lbl" data-i18n-en="Limit" data-i18n-zh="限速">Limit</span> <strong>120</strong></span>
-          <span>82%</span>
+          <span><span data-i18n-en="Battery" data-i18n-zh="电量">Battery</span> <strong>82%</strong></span>
         </div>
       </div>
 
@@ -989,6 +994,7 @@ footer {
       </label>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="Three weights build one cockpit hierarchy. From 24px up, the tester switches to Halden Display for large readouts." data-i18n-zh="三档字重构成座舱信息层级。字号达到 24px 起，测试区自动切换为 Halden Display，适合大字读数。">Three weights build one cockpit hierarchy. From 24px up, the tester switches to Halden Display for large readouts.</p>
       <div class="weights-card" id="weightsCard">
         <div class="wt-row">
           <div class="wt-meta">
@@ -1057,6 +1063,7 @@ footer {
       <p class="ch-note" data-i18n-en="Clear distinction between similar glyphs" data-i18n-zh="优化相似字形的区分度">Clear distinction between similar glyphs</p>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="Look-alike characters are drawn apart, so I and l in a verification code, or digits beside a unit, read at a glance." data-i18n-zh="形近字符刻意拉开差异，验证码里的 I 与 l、紧贴单位的数字都能一眼分清。">Look-alike characters are drawn apart, so I and l in a verification code, or digits beside a unit, read at a glance.</p>
       <div class="details">
         <div class="detail-item" data-demo="apertures">
           <div class="detail-glyph">
@@ -1096,6 +1103,7 @@ footer {
       <p class="ch-note" id="glyphReadout" data-i18n-en="Click any glyph to copy" data-i18n-zh="点击任意字符即可复制">Click any glyph to copy</p>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="Latin, figures, symbols and units, plus the Chinese a cockpit uses most. Halden SC covers 27,883 Chinese characters in all." data-i18n-zh="涵盖拉丁字母、数字、符号与单位，以及座舱最常用的汉字。Halden SC 共收录 27,883 个汉字。">Latin, figures, symbols and units, plus the Chinese a cockpit uses most. Halden SC covers 27,883 Chinese characters in all.</p>
       <div class="glyph-field" id="glyphField"><div class="glyph-rows" id="glyphRows"></div></div>
     </div>
   </section>
@@ -1107,6 +1115,7 @@ footer {
       <p class="ch-note" data-i18n-en="Use on any website" data-i18n-zh="一行样式接入任意网页">Use on any website</p>
     </div>
     <div class="ch-body">
+      <p class="ch-desc" data-i18n-en="One stylesheet for Latin and an optional one for Chinese, each with a Dark family that swaps in without layout shift." data-i18n-zh="拉丁字体一份样式表，中文可选另一份，两者都带 Dark 版本，切换深浅色不产生位移。">One stylesheet for Latin and an optional one for Chinese, each with a Dark family that swaps in without layout shift.</p>
       <div class="code-block">
         <div class="code-head">
           <span class="code-title">HTML and CSS</span>
@@ -1158,7 +1167,7 @@ footer {
   </section>
 
   <footer>
-    <span data-i18n-en="Halden v1.2.5, SIL OFL (Press L for language, D for theme)" data-i18n-zh="Halden v1.2.5，SIL OFL 开源协议（按 L 切换语言，按 D 切换深浅色）">Halden v1.2.5, SIL OFL (Press L for language, D for theme)</span>
+    <span><span data-i18n-en="Halden v1.2.5, SIL OFL" data-i18n-zh="Halden v1.2.5，SIL OFL 开源协议">Halden v1.2.5, SIL OFL</span><span class="kbd-hint" data-i18n-en="(Press L for language, D for theme)" data-i18n-zh="（按 L 切换语言，按 D 切换深浅色）">(Press L for language, D for theme)</span></span>
     <nav class="social" aria-label="Links">
       <a href="https://github.com/Paxton0209/halden" target="_blank" rel="noopener">GitHub</a>
       <a href="https://x.com/Parker_EV_UX" target="_blank" rel="noopener">X</a>
@@ -1631,11 +1640,11 @@ const langBtn = document.getElementById('langBtn');
 const leadCopy = document.getElementById('leadCopy');
 const LEAD_HTML = {
   en: '<strong>An open-source sans-serif for automotive HMI.</strong> Open counters and refined stroke details for clear reading, used in <a class="ul" href="https://www.drivescenestudio.com/" target="_blank" rel="noopener">DriveScene Studio</a>, <a class="ul" href="https://paxton0209.github.io/Dashline/" target="_blank" rel="noopener">Dashline</a>, and <a class="ul" href="https://paxton0209.github.io/dashnote/" target="_blank" rel="noopener">Dashnote</a>.',
-  zh: '<strong>面向车机座舱的开源无衬线字体。</strong> 优化字怀开口与笔画细节，让信息清晰易辨，已用于 <a class="ul" href="https://www.drivescenestudio.com/" target="_blank" rel="noopener">DriveScene Studio</a>、<a class="ul" href="https://paxton0209.github.io/Dashline/" target="_blank" rel="noopener">Dashline</a> 与 <a class="ul" href="https://paxton0209.github.io/dashnote/" target="_blank" rel="noopener">Dashnote</a>。'
+  zh: '<strong>面向车机座舱的开源无衬线字体。</strong>优化字怀开口与笔画细节，让信息清晰易辨，已用于 <a class="ul" href="https://www.drivescenestudio.com/" target="_blank" rel="noopener">DriveScene Studio</a>、<a class="ul" href="https://paxton0209.github.io/Dashline/" target="_blank" rel="noopener">Dashline</a> 与 <a class="ul" href="https://paxton0209.github.io/dashnote/" target="_blank" rel="noopener">Dashnote</a>。'
 };
 const LEAD_PLAIN = {
   en: 'An open-source sans-serif for automotive HMI. Open counters and refined stroke details for clear reading, used in DriveScene Studio, Dashline, and Dashnote.',
-  zh: '面向车机座舱的开源无衬线字体。 优化字怀开口与笔画细节，让信息清晰易辨，已用于 DriveScene Studio、Dashline 与 Dashnote。'
+  zh: '面向车机座舱的开源无衬线字体。优化字怀开口与笔画细节，让信息清晰易辨，已用于 DriveScene Studio、Dashline 与 Dashnote。'
 };
 
 let currentLang = 'en';
