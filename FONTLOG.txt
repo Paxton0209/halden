@@ -45,6 +45,11 @@ ChangeLog
      Han text, GSUB locl (script hani) switches them and the curly quotes to full-width Chinese forms; the quotes
      come from Source Han Sans CN, weight- and baseline-matched. The Chinese em dash spans the full em so ——
      reads as one line.
+ 12. Tabular 1s: calt moves adjacent tabular 1s toward each other inside their own cells (advance unchanged), so
+     11 opens no wider than 18: 11 -> first +a; x11 -> +a/2, -a/2; 111 -> +a, +a/2 (a = 120-135 units by cut).
+ 13. Unit spacing: in Halden Display any space after a digit becomes space.unit (120 units), which also works when a
+     large number and a small unit sit in one text layer; in Halden a space between a digit and a unit (k m M h s
+     L V A W g f d c l B T H N x % ‰ ° ℃ ℉ µ Ω) becomes space.unit at U+202F width.
  11. 、。，：；return to the 1 em grid (advance 1000, was 960). New GPOS halt and chws for Chinese punctuation.
      Halden SC web fonts map the shared characters straight to the Chinese forms and keep halt / chws.
 

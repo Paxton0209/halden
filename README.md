@@ -34,6 +34,8 @@ White type on dark OLED panels appears optically heavier than the same glyphs se
 - **Superellipse dots:** continuous-curvature squircle terminals on `i`, `j`, `.`, and `:` that match automotive cockpit icon geometry.
 - **Contextual alignment (`calt`):** colons (`08:45`, `12:54`) and hyphens/en-dashes (`2026-0417`, `08:45–17:30`) automatically center vertically between digits.
 - **Tabular figures (`tnum`):** `Halden Display` and `Halden Display Dark` use tabular figures by default, so speed readouts and clocks never shift; use `font-variant-numeric: proportional-nums` for numbers in headings. In `Halden` and `Halden Dark` figures are proportional for text; turn on `font-variant-numeric: tabular-nums` for live values. Every tabular digit shares one advance width; the tabular `1` has the same curved flag as the proportional one, without a foot (the footed straight `1` is in `cv01`).
+- **Numbers with units:** type a value and its unit as one string, even at different sizes in one text layer. In `Halden Display` any space after a digit becomes a 0.12 em unit space (`118 km/h`, `21.5 °C`); in `Halden` the space narrows to U+202F width when a unit follows (`km`, `m`, `h`, `kW`, `%`, `°` …).
+- **Even tabular 1s:** a foot-less 1 leaves more air in its tabular cell than other digits, so `calt` moves adjacent 1s slightly toward each other inside their cells. `118` reads as evenly spaced as `128`, and the readout's width never changes.
 - **Chinese punctuation:** inside Han text the shared characters `“ ” ‘ ’ … · —` switch to their full-width Chinese forms (`locl`), while English text keeps the Latin forms. `、。，：；` sit on the 1 em grid, and the fonts carry `halt` and `chws`, so browsers can compress adjacent punctuation with `text-spacing-trim`.
 - **Character variants:** `ss01` rounded 3, 6 and 9 · `cv01` straight-flag 1 · `cv02` open 4 · `cv03` curved 6 · `cv04` curved 9 · `cv05` plain l · `cv09` round-top 3 · `cv11` double-story a, plus Inter's `cv06`–`cv08`, `cv10`, `cv12`–`cv14`. Each shows its name in Figma and other apps.
 - **Verified GPOS kerning:** 2,933 glyphs per weight across all 12 static Latin cuts, with restored collision-free kerning shared by each day and night pair.
@@ -137,7 +139,7 @@ The desktop family preserves the Halden SC outlines used in the specimen and ext
 - **Halden Display Dark（展示 + 深色补偿，400 / 500 / 600）** 夜间车速表、大号数字与标题。
 - **Halden SC / Halden SC Dark（简体中文，400 / 500 / 600）** 每个字重 27,883 字，按字频切片按需加载。`fonts.css` 已含最常用的 1,200 字（覆盖约 89% 日常文字），需要全部汉字时再加 `fonts-sc.css`。
 
-Halden Display 与 Display Dark 默认就是等宽数字，车速、时钟不会晃动；标题里的数字可用 `font-variant-numeric: proportional-nums` 改回比例宽度。正文用的 Halden / Halden Dark 默认比例数字，跳动的数值请开启 `tabular-nums`。数字默认闭口 4、弯旗 1，平顶 3 与直尾 6、9 用于在 OLED 光晕下与 8 区分。
+Halden Display 与 Display Dark 默认就是等宽数字，车速、时钟不会晃动；两个 1 相邻时会在各自格子里自动向中间靠拢，“118”和“128”的间距一样均匀。数字和单位可以写在同一个文字图层里：Display 中数字后的空格自动变成约 0.12 个字宽的窄空格（大字号数字配小字号单位也适用），Halden 中数字后紧跟单位时空格自动变窄。标题里的数字可用 `font-variant-numeric: proportional-nums` 改回比例宽度。正文用的 Halden / Halden Dark 默认比例数字，跳动的数值请开启 `tabular-nums`。数字默认闭口 4、弯旗 1，平顶 3 与直尾 6、9 用于在 OLED 光晕下与 8 区分。
 
 中文排版：在汉字之间，“” ‘’ …… · —— 会自动换成全角中文字形，英文里仍是西文字形；、。，：；回到 1 个字宽的网格；字体带有 `halt` 与 `chws`，浏览器可用 `text-spacing-trim` 压缩相邻标点。中文页面建议把 `Halden SC` 放在字体栈最前（`:root:lang(zh)`），并加上 `text-autospace: normal` 让中英文之间自动留出间距。
 
