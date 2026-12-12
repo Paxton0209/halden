@@ -18,6 +18,13 @@ Files:
 
 ChangeLog
 ---------
+2026-12-12 (version 1.207, desktop and web v1.2.7)
+  Adjusted the curvature of a, o, g, e, c and related bowls and shoulders
+  in b, d, p, q, h, n, m, u. The default a remains single-storey.
+  Refined the terminals of c, e, g, l, s and t. Joined the crossbars in tt
+  with a standard ligature (liga), preserving the pair advance and caret.
+  Kept existing advances, digit spacing, unit spacing and Chinese outlines.
+
 2026-12-10 (version 1.206, desktop and web v1.2.6)
   1. Fixed the denominator in ¼ (U+00BC) to use the same closed 4 as ¾.
      The fraction advance widths, metrics and OpenType layout are unchanged.
@@ -25,6 +32,13 @@ ChangeLog
   3. Tabular 1 before a decimal point or comma (21.5, 21,5, 1.5): the 1 moves right and the point moves left
      inside their cells (GPOS xPlacement in kern), so the gap after the 1 no longer opens into "21 .5".
      The air is shared out over the three gaps; advance widths are unchanged, so 21.5 and 22.5 stay equally wide.
+
+2026-12-12 (version 1.207, desktop and web v1.2.7)
+  Adjusted the curvature of a, o, g, e, c and related bowls and shoulders
+  in b, d, p, q, h, n, m, u. The default a remains single-storey.
+  Refined the terminals of c, e, g, l, s and t. Joined the crossbars in tt
+  with a standard ligature (liga), preserving the pair advance and caret.
+  Kept existing advances, digit spacing, unit spacing and Chinese outlines.
 
 2026-12-10 (version 1.205, desktop and web v1.2.5)
   1. Tabular figures: every .tf digit (including ss01 alternates and three.1.tf) now shares the plus.tf advance in all

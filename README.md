@@ -16,6 +16,8 @@ Halden starts from the open Inter base and fits its proportions, widths, and spa
 
 ![Halden living cockpit specimen and three calibrated weights in light mode](docs/images/specimen-overview.png)
 
+The single-storey `a` and the curved shoulders in `n` and `m` share a more upright profile. In words such as *Battery* and *Settings*, the two `t`s share a continuous crossbar. Turning off standard ligatures (`liga`) separates them without changing the width of the word.
+
 ## Three things it fixes
 
 **`I`, `l` and `1` look different.** The lowercase `l` has a small hook at the foot, the `1` has a curved flag and no foot, and the capital `I` stays a plain bar, so codes and passwords read correctly at a glance.
