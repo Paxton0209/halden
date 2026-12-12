@@ -1827,6 +1827,56 @@ function runOpticalCrossDissolve(next) {
   });
 }
 
+// Language switch keeps the layout still: every block that changes language reserves the taller of its
+// English and Chinese heights, so a paragraph that wraps to fewer lines in one language never pulls the
+// components below it up or down. Measured in one synchronous pass (no paint), again when the width
+// changes or late fonts arrive.
+function langBlocks() {
+  return [...document.querySelectorAll('[data-i18n-en], footer > span'), leadCopy, glyphRowsEl].filter(el =>
+    getComputedStyle(el).display !== 'inline');
+}
+function setLangContent(lang) {
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-i18n-en]').forEach(el => {
+    const t = lang === 'zh' ? el.dataset.i18nZh : el.dataset.i18nEn;
+    if (el.textContent !== t) el.textContent = t;
+  });
+  leadCopy.innerHTML = LEAD_HTML[lang];
+  renderGlyphField(lang);
+}
+function reserveLangHeights() {
+  if (activeLangGhosts.length) { setTimeout(reserveLangHeights, 400); return; }
+  const blocks = langBlocks();
+  // the weight tester lines are editable: measure both languages, then put back whatever is typed there
+  const typed = [...document.querySelectorAll('[data-i18n-en][contenteditable]')].map(el => [el, el.textContent]);
+  blocks.forEach(el => { el.style.minHeight = ''; });
+  // footer: the credit line sits beside the links, so it also keeps its wider width (no re-wrap of the row)
+  const credit = document.querySelector('footer > span');
+  credit.style.minWidth = '';
+  const tall = new Map();
+  let wide = 0;
+  for (const lang of [currentLang === 'en' ? 'zh' : 'en', currentLang]) {
+    setLangContent(lang);
+    blocks.forEach(el => tall.set(el, Math.max(tall.get(el) || 0, el.getBoundingClientRect().height)));
+    wide = Math.max(wide, credit.getBoundingClientRect().width);
+  }
+  credit.style.minWidth = Math.ceil(wide) + 'px';
+  typed.forEach(([el, t]) => { if (el.textContent !== t) el.textContent = t; });
+  syncCaltStateLabel();
+  blocks.forEach(el => { el.style.minHeight = Math.ceil(tall.get(el)) + 'px'; });
+}
+let reservedWidth = 0;
+function reserveIfWidthChanged() {
+  if (innerWidth === reservedWidth) return;
+  reservedWidth = innerWidth;
+  reserveLangHeights();
+}
+document.fonts.ready.then(() => { reservedWidth = innerWidth; reserveLangHeights(); });
+document.fonts.addEventListener('loadingdone', () => { reserveLangHeights(); });
+let reserveTimer = 0;
+addEventListener('resize', () => { clearTimeout(reserveTimer); reserveTimer = setTimeout(reserveIfWidthChanged, 150); });
+
 function toggleLanguage() {
   playSwitchSound();
   const next = currentLang === 'en' ? 'zh' : 'en';
