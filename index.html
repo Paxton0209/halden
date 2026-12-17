@@ -376,7 +376,6 @@ strong[data-i18n-en] {
   font: 400 12px/16px var(--font);
   color: var(--text-2);
 }
-.cockpit-nav:lang(zh) > [contenteditable] { text-indent: var(--nav-offset, 0px); }
 .nav-primary {
   font-family: var(--font);
   font-size: 32px;
@@ -1017,8 +1016,8 @@ footer .kbd-hint { margin-left: .3em; }
 
       <div class="cockpit-nav">
         <span class="nav-kicker" data-i18n-en="Next maneuver" data-i18n-zh="下一导航动作">Next maneuver</span>
-        <div class="nav-primary" contenteditable="true" spellcheck="false" aria-label="Editable navigation prompt" data-i18n-en="Turn right in 350 m" data-i18n-zh="距离右转还有 350 米">Turn right in 350 m</div>
-        <div class="nav-secondary" contenteditable="true" spellcheck="false" aria-label="Editable street name" data-i18n-en="West Lake Avenue, Exit 14B" data-i18n-zh="西湖大道，前方出口编号 14B">West Lake Avenue, Exit 14B</div>
+        <div class="nav-primary" contenteditable="true" spellcheck="false" aria-label="Editable navigation prompt" data-i18n-en="Turn right in 350 m" data-i18n-zh="前方 350 米右转">Turn right in 350 m</div>
+        <div class="nav-secondary" contenteditable="true" spellcheck="false" aria-label="Editable street name" data-i18n-en="West Lake Avenue, Exit 14B" data-i18n-zh="西湖大道，14B 出口">West Lake Avenue, Exit 14B</div>
       </div>
 
       <div class="cockpit-status">
@@ -1818,7 +1817,6 @@ function runOpticalCrossDissolve(next) {
     g.style.fontFeatureSettings = cs.fontFeatureSettings;
     g.style.color = cs.color;
     g.style.textAlign = cs.textAlign;
-    g.style.textIndent = cs.textIndent;
     g.style.opacity = String(item.baseOpacity);
     g.style.filter = 'blur(0px)';
     document.body.appendChild(g);
@@ -1940,28 +1938,13 @@ function reserveLangHeights() {
   // footer: the credit line sits beside the links, so it also keeps its wider width (no re-wrap of the row)
   const credit = document.querySelector('footer > span');
   credit.style.minWidth = '';
-  // Align the numeric runs, not just the boxes containing the translated prompts.
-  const lines = document.querySelectorAll('.cockpit-nav [contenteditable]');
-  const offsets = new Map();
-  lines.forEach(line => line.style.removeProperty('--nav-offset'));
   const tall = new Map();
   let wide = 0;
   for (const lang of [currentLang === 'en' ? 'zh' : 'en', currentLang]) {
     setLangContent(lang);
-    for (const line of lines) {
-      const prefix = document.createElement('span');
-      prefix.style.cssText = 'display:inline-block;white-space:pre';
-      prefix.textContent = line.textContent.split(/\d/, 1)[0];
-      // WebKit rounds Range coordinates to whole pixels. Measure the unrounded advance.
-      line.append(prefix);
-      const width = prefix.getBoundingClientRect().width;
-      prefix.remove();
-      offsets.set(line, (offsets.get(line) || 0) + (lang === 'en' ? width : -width));
-    }
     blocks.forEach(el => tall.set(el, Math.max(tall.get(el) || 0, el.getBoundingClientRect().height)));
     wide = Math.max(wide, credit.getBoundingClientRect().width);
   }
-  offsets.forEach((offset, line) => line.style.setProperty('--nav-offset', offset + 'px'));
   credit.style.minWidth = Math.ceil(wide) + 'px';
   typed.forEach(([el, t]) => { if (el.textContent !== t) el.textContent = t; });
   syncCaltStateLabel();
