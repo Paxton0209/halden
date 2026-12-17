@@ -760,20 +760,31 @@ input[type="range"]::-moz-range-thumb {
 .glyph-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  /* Split the former 2px gap between adjacent targets without moving the glyphs. */
+  margin: -1px;
 }
 .glyph-btn {
-  width: 30px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
+  padding: 1px;
   font: 400 17px/1 var(--font);
   color: var(--text-1);
+  border-radius: 0;
+}
+.glyph-face {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 34px;
+  pointer-events: none;
   border-radius: 6px;
   will-change: transform, opacity;
   transition: transform 180ms var(--ease-out), opacity 140ms var(--ease), background-color 120ms var(--ease);
 }
-.glyph-btn:active { transform: scale(.94) !important; }
+/* Keep the focus ring on the moving face and the hit area on the stationary button. */
+.glyph-btn:focus-visible,
+.cbtn:focus-visible { outline: none; }
+.glyph-btn:focus-visible .glyph-face,
+.cbtn:focus-visible .cbtn-face { outline: 2px solid var(--text-1); outline-offset: 2px; }
+.glyph-btn:active .glyph-face { transform: scale(.94) !important; }
 
 /* Chapter 5: Install card (Dashnote prompt-box layout + tactile Copy morph) */
 .code-block {
@@ -808,7 +819,14 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text-3);
 }
 .cbtn {
+  display: flex;
+  padding-block: 8px;
+  margin-block: -8px;
+  border-radius: 0;
+}
+.cbtn-face {
   display: inline-flex;
+  pointer-events: none;
   align-items: center;
   justify-content: center;
   gap: 5px;
@@ -823,11 +841,11 @@ input[type="range"]::-moz-range-thumb {
   box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 3px 10px -4px rgba(0, 0, 0, .24);
   transition: background-color .22s, transform .38s var(--sp-rel), box-shadow .22s, opacity .15s;
 }
-.cbtn:hover {
+.cbtn:hover .cbtn-face {
   box-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 5px 14px -4px rgba(0, 0, 0, .32);
   opacity: .92;
 }
-.cbtn:active {
+.cbtn:active .cbtn-face {
   transform: scale(.96);
   transition-duration: .10s;
   transition-timing-function: var(--ease);
@@ -1159,17 +1177,19 @@ footer .kbd-hint { margin-left: .3em; }
         <div class="code-head">
           <span class="code-title">HTML and CSS</span>
           <button type="button" class="cbtn" id="copyBtn" data-copy="snippet" aria-label="Copy HTML and CSS snippet">
-            <span class="cp-icon" aria-hidden="true">
-              <svg class="cp-idle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5.5" y="5.5" width="8" height="8" rx="2"/>
-                <path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/>
-              </svg>
-              <svg class="cp-result" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                <path class="cp-tick" pathLength="1" d="m3 8 3 3 7-7"/>
-                <path class="cp-error" d="m4.5 4.5 7 7m0-7-7 7"/>
-              </svg>
+            <span class="cbtn-face">
+              <span class="cp-icon" aria-hidden="true">
+                <svg class="cp-idle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5.5" y="5.5" width="8" height="8" rx="2"/>
+                  <path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/>
+                </svg>
+                <svg class="cp-result" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path class="cp-tick" pathLength="1" d="m3 8 3 3 7-7"/>
+                  <path class="cp-error" d="m4.5 4.5 7 7m0-7-7 7"/>
+                </svg>
+              </span>
+              <span data-i18n-en="Copy" data-i18n-zh="复制">Copy</span>
             </span>
-            <span data-i18n-en="Copy" data-i18n-zh="复制">Copy</span>
           </button>
           <span class="cp-status" id="copyStatus" role="status"></span>
         </div>
@@ -1413,7 +1433,10 @@ function renderGlyphField(lang) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'glyph-btn';
-      btn.textContent = g.ch;
+      const face = document.createElement('span');
+      face.className = 'glyph-face';
+      face.textContent = g.ch;
+      btn.appendChild(face);
       btn.dataset.ch = g.ch;
       btn.dataset.code = g.code;
       btn.dataset.w = g.w;
@@ -1440,15 +1463,21 @@ function applyWave(target) {
   const idx = allBtns.indexOf(target);
   if (idx < 0) return;
   readout.textContent = target.dataset.ch + ' (' + target.dataset.code + ', ' + target.dataset.w + ' upm)';
-  allBtns.forEach((b, i) => {
+  allBtns.forEach((btn, i) => {
+    const face = btn.firstElementChild;
     const d = Math.abs(i - idx);
-    if (d === 0) { b.style.transform = 'scale(1.28)'; b.style.opacity = '1'; b.style.background = 'var(--track)'; }
-    else if (d === 1) { b.style.transform = 'scale(1.08)'; b.style.opacity = '.85'; b.style.background = ''; }
-    else { b.style.transform = ''; b.style.opacity = '.38'; b.style.background = ''; }
+    if (d === 0) { face.style.transform = 'scale(1.28)'; face.style.opacity = '1'; face.style.background = 'var(--track)'; }
+    else if (d === 1) { face.style.transform = 'scale(1.08)'; face.style.opacity = '.85'; face.style.background = ''; }
+    else { face.style.transform = ''; face.style.opacity = '.38'; face.style.background = ''; }
   });
 }
 function clearWave() {
-  allBtns.forEach((b) => { b.style.transform = ''; b.style.opacity = ''; b.style.background = ''; });
+  allBtns.forEach((btn) => {
+    const face = btn.firstElementChild;
+    face.style.transform = '';
+    face.style.opacity = '';
+    face.style.background = '';
+  });
   if (!readout.classList.contains('active')) readout.textContent = defaultGlyphPrompt();
 }
 field.addEventListener('mouseover', (e) => {
