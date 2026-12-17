@@ -245,41 +245,39 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .mast-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
   flex-shrink: 0;
-  padding-top: 2px;
-  margin-right: -8px;
+  /* Keep the original text column and icon baseline with two full hit areas. */
+  margin: -3px -13px 0 -9px;
 }
 
 /* Dashnote pure icon buttons (no background fill) */
 .theme-btn,
 .lang-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   color: var(--text-2);
   background: transparent;
-  transition: transform .42s var(--sp-rel), color .15s;
+  transition: color .15s;
 }
 .theme-btn:hover,
 .lang-btn:hover {
   color: var(--text-1);
 }
-.theme-btn:active,
-.lang-btn:active {
-  transform: scale(.92);
+.theme-btn:active svg,
+.lang-btn:active svg {
+  scale: .92;
   transition-duration: .10s;
   transition-timing-function: var(--ease);
 }
 .theme-btn svg {
   display: block;
-  transition: transform .46s var(--sp-rel);
+  transition: transform .46s var(--sp-rel), scale .42s var(--sp-rel);
 }
 .lang-btn svg {
   display: block;
-  transition: transform .36s var(--sp-rel);
+  transition: transform .36s var(--sp-rel), scale .42s var(--sp-rel);
 }
 :root[data-theme="dark"] .theme-btn svg {
   transform: rotate(180deg);
@@ -884,6 +882,14 @@ footer .kbd-hint { margin-left: .3em; }
 .social a {
   color: var(--text-2);
   transition: opacity 120ms var(--ease), color 120ms var(--ease);
+}
+.social a[href^="https://x.com/"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px -17px;
 }
 .social a:hover { color: var(--text-1); }
 
