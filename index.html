@@ -990,7 +990,7 @@ html { overflow-x: clip; }
 .hx-ins-meta { padding-top: 8px; font: 500 11px/1.4 var(--mono); color: var(--text-2); }
 .hx-chars .glyph-field { background: none; box-shadow: none; border-radius: 0; padding: 8px 0; }
 .hx-chars .glyph-row { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); margin: 0; row-gap: 2px; }
-:root[data-lang="zh"] .hx-chars .glyph-row { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+.hx-chars .glyph-rows[data-set="zh"] .glyph-row { grid-template-columns: repeat(20, minmax(0, 1fr)); }
 .hx-chars .glyph-btn { display: grid; place-items: center; }
 .hx-chars .glyph-face { width: 100%; max-width: 40px; }
 .glyph-btn.hx-pinned .glyph-face { outline: 1.5px solid var(--ink); outline-offset: -1px; }
@@ -1031,7 +1031,7 @@ footer { border-top: 0; }
   .hx-ins-glyph { font-size: 140px; left: 0; }
   .hx-chars .glyph-field { padding: 0; }
   .hx-chars .glyph-face { font-size: 15px; }
-  :root[data-lang="zh"] .hx-chars .glyph-row { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .hx-chars .glyph-rows[data-set="zh"] .glyph-row { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
 </style>
 </head>
@@ -1584,6 +1584,7 @@ function defaultGlyphPrompt() {
 }
 function renderGlyphField(lang) {
   const rows = GLYPH_ROWS_BY_LANG[lang] || GLYPH_ROWS_BY_LANG.en;
+  glyphRowsEl.dataset.set = lang === 'zh' ? 'zh' : 'en'; // the column count follows the table's content, not the page language
   glyphRowsEl.innerHTML = '';
   allBtns = [];
   for (const row of rows) {
@@ -1886,6 +1887,40 @@ function inView(r) {
   return r.width > 0 && r.height > 0 && r.bottom > -30 && r.top < innerHeight + 30;
 }
 
+// On phones the glyph table is not height-locked (13 Latin columns against 10 Chinese differ by several rows),
+// so the swap keeps what is on screen still instead: a table above the screen is compensated by scrolling,
+// a table on screen eases to its new height, a table below the screen moves nothing visible. The table keeps
+// growing for a moment after the swap while its Chinese font slices arrive, so changes are followed for 1.5 s.
+function swapGlyphTable(next) {
+  if (innerWidth > 760) { renderGlyphField(next); return; }
+  const root = document.documentElement;
+  const r0 = glyphRowsEl.getBoundingClientRect();
+  const mode = r0.bottom <= 0 ? 'above' : r0.top >= innerHeight ? 'below' : 'on';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (mode === 'above') root.style.overflowAnchor = 'none'; // the browser's own anchoring would fight the correction
+  renderGlyphField(next);
+  let last = r0.height, ease = null;
+  const settle = () => {
+    // the height the rows need, read from the rows themselves (unaffected by the easing below, in either direction)
+    const box = glyphRowsEl.getBoundingClientRect(), lastRow = glyphRowsEl.lastElementChild;
+    const h = lastRow ? lastRow.getBoundingClientRect().bottom - box.top + parseFloat(getComputedStyle(glyphRowsEl).paddingBottom) : box.height;
+    if (Math.abs(h - last) < 1) return;
+    if (mode === 'above') scrollBy(0, h - last);
+    else if (mode === 'on' && !still) {
+      const from = ease ? glyphRowsEl.getBoundingClientRect().height : last; // continue from wherever the table is drawn
+      if (ease) ease.cancel();
+      glyphRowsEl.style.overflow = 'hidden';
+      ease = glyphRowsEl.animate([{ height: from + 'px' }, { height: h + 'px' }], { duration: 420, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      ease.onfinish = () => { glyphRowsEl.style.overflow = ''; ease = null; };
+    }
+    last = h;
+  };
+  settle();
+  const watch = new ResizeObserver(settle);
+  watch.observe(glyphRowsEl);
+  setTimeout(() => { watch.disconnect(); root.style.overflowAnchor = ''; }, 1500);
+}
+
 function applyLangInstant(next) {
   currentLang = next;
   document.documentElement.dataset.lang = next;
@@ -1896,7 +1931,7 @@ function applyLangInstant(next) {
     if (el.textContent.trim() !== nextTxt.trim()) el.textContent = nextTxt;
   });
   leadCopy.innerHTML = LEAD_HTML[next];
-  renderGlyphField(next);
+  swapGlyphTable(next);
   syncCaltStateLabel();
 }
 
@@ -2000,7 +2035,7 @@ function runOpticalCrossDissolve(next) {
     item.el.style.opacity = '0';
     item.el.style.filter = 'blur(6px)';
   });
-  renderGlyphField(next);
+  swapGlyphTable(next);
   syncCaltStateLabel();
   if (glyphInView) {
     glyphRowsEl.style.willChange = 'opacity, filter';
@@ -2184,12 +2219,35 @@ document.addEventListener('keydown', (e) => {
   const glyph = ins.querySelector('.hx-ins-glyph'), meta = ins.querySelector('.hx-ins-meta');
   function layoutInspector() {
     const fs = parseFloat(getComputedStyle(glyph).fontSize);
-    const base = stage.clientHeight / 2 + 0.239 * fs; // centre the cap-height-to-descender band
+    const base = stage.clientHeight / 2 + metric.mid / 1000 * fs; // centre the measured band in the stage
     glyph.style.top = '0px';
     glyph.style.top = (base - glyph.querySelector('.hx-probe').offsetTop) + 'px';
     ins.querySelectorAll('.hx-ins-line').forEach(l => { l.style.top = (base - l.dataset.v / 1000 * fs) + 'px'; });
   }
-  const show = b => { glyph.firstChild.nodeValue = b.dataset.ch; meta.textContent = b.dataset.code + ' · ' + b.dataset.w + ' upm'; };
+  // Latin glyphs sit on Halden's cap-height/x-height/descender; Chinese glyphs in Halden SC's ideographic em box
+  // (-120 to 880, the bottom confirmed by the full-width comma), centred at 380 and sharing the Latin baseline.
+  const METRICS = {
+    latin: { mid: 239, lines: [['Cap height', 719, 1], ['X-height', 536, 0], ['Baseline', 0, 1], ['Descender', -241, 0]] },
+    cjk: { mid: 380, lines: [['Em top', 880, 1], ['Centre', 380, 0], ['Baseline', 0, 0], ['Em bottom', -120, 1]] }
+  };
+  const isCJK = cp => (cp >= 0x2E80 && cp <= 0x9FFF) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFF00 && cp <= 0xFFEF);
+  let metric = METRICS.latin;
+  function setMetric(m) {
+    if (m === metric) return;
+    metric = m;
+    ins.querySelectorAll('.hx-ins-line').forEach((l, i) => {
+      const [k, v, solid] = m.lines[i];
+      l.dataset.v = v;
+      l.classList.toggle('solid', !!solid);
+      l.firstElementChild.textContent = k + ' ' + v;
+    });
+    layoutInspector();
+  }
+  const show = b => {
+    setMetric(isCJK(b.dataset.ch.codePointAt(0)) ? METRICS.cjk : METRICS.latin);
+    glyph.firstChild.nodeValue = b.dataset.ch;
+    meta.textContent = b.dataset.code + ' · ' + b.dataset.w + ' upm';
+  };
   let pinned = null;
   field.addEventListener('mouseover', e => { const b = e.target.closest('.glyph-btn'); if (b) show(b); });
   field.addEventListener('focusin', e => { const b = e.target.closest('.glyph-btn'); if (b) show(b); });
