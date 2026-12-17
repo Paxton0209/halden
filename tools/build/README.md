@@ -19,3 +19,19 @@ Run every script from the repository root. Requirements: `pip install "fonttools
 | 6 | `build_latin.py webfonts/X.woff2 webfonts/latin` | Splits each Latin web font by script |
 | 7 | `write_css.py` | Writes `fonts.css`, `fonts-sc.css` and the legacy unsliced `HaldenSC*.woff2` files |
 | 8 | `../check_fonts.py` | QA; the same check runs in GitHub Actions |
+
+## Rebuild 1.2.8 from 1.2.7
+
+Start in a separate checkout with the complete 1.2.7 ttf and webfonts trees available under `$BASE`. The following incremental build reuses the existing Dark grade and SC slices. It needs no external font masters. The two stylesheets use the same Unicode ranges as 1.2.7 with the updated cache key and version.
+
+```sh
+python3 tools/build/space_display.py "$BASE" .
+for font in webfonts/Halden-*.woff2 webfonts/HaldenDark-*.woff2 webfonts/HaldenDisplay-*.woff2 webfonts/HaldenDisplayDark-*.woff2
+do
+  python3 tools/build/build_latin.py "$font" webfonts/latin
+done
+python3 scripts/embed_specimen_fonts.py
+python3 tools/check_fonts.py
+```
+
+The scanner in `digit_spacing.py` measures all 100 proportional pairs. It caps white space at 0.32 em per scanline so that open contours have a bounded effect. For Medium previews, use `--preview 0.5`, `--preview 1` or `--preview 1.5` with separate output directories. The standard build uses the middle setting.

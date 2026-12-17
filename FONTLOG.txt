@@ -18,6 +18,13 @@ Files:
 
 ChangeLog
 ---------
+2026-12-17 (version 1.208, desktop and web v1.2.8)
+  Opened the sidebearings of Display proportional figures in all three
+  weights and adjusted digit pairs against the optical gaps of Halden Text.
+  Display Dark uses the same spacing. Default Display and tabular figures
+  retain their advances and outlines. Desktop Text and SC are version-only
+  updates. The specimen uses proportional figures in navigation text.
+
 2026-12-12 (version 1.207, desktop and web v1.2.7)
   Adjusted the curvature of a, o, g, e, c and related bowls and shoulders
   in b, d, p, q, h, n, m, u. The default a remains single-storey.

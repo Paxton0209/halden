@@ -13,6 +13,7 @@ Fails (exit 1) when any of these regress:
      punctuation sits on the 1 em grid; Han text gets locl (Chinese punctuation forms), halt and chws
   7. the ¼ denominator uses the closed 4
   8. tabular 1 before a decimal point: 21.5 keeps the width of 22.5 and no wide gap opens after the 1
+  9. Display proportional pair advances match across grades, tabular advances stay at 1.207 values
 Requires: fonttools[woff], uharfbuzz, skia-pathops
 """
 import glob, io, itertools, os, re, sys
@@ -241,8 +242,37 @@ def check_one_point():
         (ok if good else fail)(f"{p}: 21.5 gaps {round(g21)} / {round(g1p)} / {round(gp5)}, width {w1} vs 22.5 {w2}")
 
 
+def check_display_spacing():
+    import uharfbuzz as hb
+    print("9. Display proportional pairs and tabular widths")
+
+    def advances(font, text, features):
+        buf = hb.Buffer()
+        buf.add_str(text)
+        buf.guess_segment_properties()
+        hb.shape(font, buf, features)
+        return [p.x_advance for p in buf.glyph_positions]
+
+    # Unchanged cell sizes from 1.207. Check shaping, not just hmtx, so an
+    # accidental kern lookup on a contextual .tf alternate is caught too.
+    for weight, cell in (("Regular", 638), ("Medium", 637), ("SemiBold", 637)):
+        day, dark = [hb_font(f"webfonts/HaldenDisplay{grade}-{weight}.woff2")
+                     for grade in ("", "Dark")]
+        pnum = {"pnum": True}
+        for a, b in itertools.product("0123456789", repeat=2):
+            pair = a + b
+            if advances(day, pair, pnum) != advances(dark, pair, pnum):
+                fail(f"{weight}: different day and night spacing for {pair}")
+            for font in (day, dark):
+                for features in ({}, {"tnum": True}):
+                    if advances(font, pair, features) != [cell, cell]:
+                        fail(f"{weight}: tabular pair {pair} changed width")
+        if advances(day, "120", pnum) == advances(day, "120", {"pnum": True, "kern": False}):
+            fail(f"{weight}: missing proportional kerning for 120")
+
+
 if __name__ == "__main__":
-    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four, check_one_point):
+    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four, check_one_point, check_display_spacing):
         step()
     print(f"\n{len(errors)} problem(s)")
     sys.exit(1 if errors else 0)
