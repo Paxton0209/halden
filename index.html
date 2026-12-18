@@ -715,10 +715,6 @@ input[type="range"]::-moz-range-thumb {
   gap: 22px;
   transition: opacity 120ms var(--ease);
 }
-.detail-item[role="button"] {
-  cursor: pointer;
-}
-.detail-item[role="button"]:hover { opacity: .88; }
 .detail-glyph {
   font-family: var(--font);
   font-size: 32px;
@@ -737,7 +733,6 @@ input[type="range"]::-moz-range-thumb {
   will-change: transform;
   transition: transform 220ms var(--ease-out);
 }
-.calt-sample.off { font-feature-settings: "calt" 0, "kern" 1; }
 .detail-meta {
   display: flex;
   align-items: baseline;
@@ -748,11 +743,6 @@ input[type="range"]::-moz-range-thumb {
 .detail-meta strong {
   font: 500 13px/18px var(--font);
   color: var(--text-1);
-}
-.detail-state {
-  font: 400 12px/16px var(--font);
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
 }
 .detail-copy {
   font: 400 13px/20px var(--font);
@@ -1249,13 +1239,13 @@ footer { border-top: 0; }
             <p class="detail-copy" data-i18n-en="Continuous-curvature squircle terminals echo cockpit icon geometry." data-i18n-zh="连续曲率超椭圆点形，呼应现代座舱图标几何语汇。">Continuous-curvature squircle terminals echo cockpit icon geometry.</p>
           </div>
         </div>
-        <div class="detail-item" data-demo="calt" id="caltDemo" tabindex="0" role="button" aria-label="Toggle contextual colon alignment">
+        <div class="detail-item" data-demo="calt">
           <div class="detail-glyph">
             <span class="calt-sample" id="caltSample">--:--:--</span>
           </div>
           <div>
-            <div class="detail-meta"><strong data-i18n-en="Tabular and calt" data-i18n-zh="等宽与上下文对齐">Tabular and calt</strong><span class="detail-state" id="caltState">On</span></div>
-            <p class="detail-copy" data-i18n-en="Fixed-width digits; colons sit centered and a 1 leans toward its neighbours. Click to compare." data-i18n-zh="等宽数字：冒号垂直居中，1 会向相邻数字靠拢。点击可开关对照。">Fixed-width digits; colons sit centered and a 1 leans toward its neighbours. Click to compare.</p>
+            <div class="detail-meta"><strong data-i18n-en="Tabular and calt" data-i18n-zh="等宽与上下文对齐">Tabular and calt</strong></div>
+            <p class="detail-copy" data-i18n-en="Fixed-width digits; colons sit centered and a 1 leans toward its neighbours." data-i18n-zh="等宽数字：冒号垂直居中，1 会向相邻数字靠拢。">Fixed-width digits; colons sit centered and a 1 leans toward its neighbours.</p>
           </div>
         </div>
       </div>
@@ -1538,26 +1528,12 @@ for (const el of wtSamples) {
   render();
 })();
 
-// Real-time local system clock (Cockpit breathing HH:MM + Anatomy live HH:MM:SS) & interactive calt toggle
+// Real-time local system clock (Cockpit breathing HH:MM + Anatomy live HH:MM:SS) (colons always sit centered)
 const clockH = document.getElementById('clockH');
 const clockM = document.getElementById('clockM');
 const cockpitTemp = document.getElementById('cockpitTemp');
 const cockpitTempLbl = document.getElementById('cockpitTempLbl');
-const caltDemo = document.getElementById('caltDemo');
 const caltSample = document.getElementById('caltSample');
-const caltState = document.getElementById('caltState');
-let caltOn = true;
-function syncCaltStateLabel() {
-  const isZh = document.documentElement.dataset.lang === 'zh';
-  caltState.textContent = caltOn ? (isZh ? '开' : 'On') : (isZh ? '关' : 'Off');
-}
-function toggleCalt() {
-  caltOn = !caltOn;
-  caltSample.classList.toggle('off', !caltOn);
-  syncCaltStateLabel();
-}
-caltDemo.addEventListener('click', toggleCalt);
-caltDemo.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCalt(); } });
 
 function updateClocks() {
   const now = new Date();
@@ -1985,7 +1961,6 @@ function applyLangInstant(next) {
   });
   leadCopy.innerHTML = LEAD_HTML[next];
   swapGlyphTable(next);
-  syncCaltStateLabel();
 }
 
 function runOpticalCrossDissolve(next) {
@@ -2089,7 +2064,6 @@ function runOpticalCrossDissolve(next) {
     item.el.style.filter = 'blur(6px)';
   });
   swapGlyphTable(next);
-  syncCaltStateLabel();
   if (glyphInView) {
     glyphRowsEl.style.willChange = 'opacity, filter';
     glyphRowsEl.style.opacity = '0';
@@ -2176,7 +2150,6 @@ function reserveLangHeights() {
   }
   credit.style.minWidth = Math.ceil(wide) + 'px';
   typed.forEach(([el, t]) => { if (el.textContent !== t) el.textContent = t; });
-  syncCaltStateLabel();
   blocks.forEach(el => { el.style.minHeight = Math.ceil(tall.get(el)) + 'px'; });
 }
 let reservedWidth = 0;
