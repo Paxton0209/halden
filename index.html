@@ -1007,9 +1007,9 @@ footer { border-top: 0; }
 /* Curved day/night divider */
 .curtain-line { display: none; }
 .curtain-curve { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.curtain-curve path { fill: none; stroke: rgba(128, 128, 128, .55); stroke-width: 1.25; }
+.curtain-curve path { fill: none; stroke: rgba(128, 128, 128, .55); stroke-width: 1.25; transition: opacity .15s; }
 .curtain-top span { transition: opacity .12s; }
-.curtain-handle { transition: scale .22s cubic-bezier(.24, 1.34, .38, 1); }
+.curtain-handle { left: clamp(28px, var(--split), calc(100% - 28px)); transition: scale .22s cubic-bezier(.24, 1.34, .38, 1); }
 .curtain-card:hover .curtain-handle { scale: 1.08; }
 .curtain-card.dragging .curtain-handle { transform: translate(-50%, -50%); scale: .9; }
 
@@ -1210,7 +1210,7 @@ footer { border-top: 0; }
           </div>
           <svg class="curtain-curve" aria-hidden="true"><path/></svg>
         </div>
-        <div class="curtain-bar" id="curtainBar" role="slider" tabindex="0" aria-label="Press and drag to compare Halden and Halden Dark" aria-valuemin="8" aria-valuemax="92" aria-valuenow="50">
+        <div class="curtain-bar" id="curtainBar" role="slider" tabindex="0" aria-label="Press and drag to compare Halden and Halden Dark" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
           <span class="curtain-handle" aria-hidden="true">
             <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 4.2 2.2 7 5 9.8M9 4.2 11.8 7 9 9.8"/>
@@ -1400,9 +1400,53 @@ for (const el of wtSamples) {
   const path = curtain.querySelector('.curtain-curve path');
   const labels = [...curtain.querySelectorAll('.curtain-top span')];
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
-  const MIN = 0.08, MAX = 0.92;
+  const MIN = 0, MAX = 1;
   const s = { x: 0.5, c: 0.5, cv: 0, goal: null, vel: 0, lastX: 0, lastT: 0, raf: 0, dragging: false };
   const clamp = v => Math.max(MIN, Math.min(MAX, v));
+
+  // Sounds, synthesised on the spot (no files): a tap when the divider is picked up and let go,
+  // a whisk when it is flicked, a soft knock when it reaches either edge. Quiet, and only after a press.
+  let ac = null, out = null;
+  function audio() {
+    if (!ac) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ac = new AC(); out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, to, dur, level, type = 'sine') {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  let noise = null;
+  function whisk(dir) {
+    const a = audio(); if (!a) return;
+    if (!noise) { noise = a.createBuffer(1, a.sampleRate * 0.4, a.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), pan = a.createStereoPanner ? a.createStereoPanner() : null;
+    src.buffer = noise; f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    let node = src.connect(f).connect(g);
+    if (pan) { pan.pan.setValueAtTime(-0.4 * dir, t); pan.pan.linearRampToValueAtTime(0.5 * dir, t + 0.3); node = node.connect(pan); }
+    node.connect(out); src.start(t); src.stop(t + 0.32);
+  }
+  const sound = {
+    grab: () => tone(1400, 900, 0.045, 0.09, 'triangle'),
+    drop: () => tone(900, 600, 0.05, 0.07, 'triangle'),
+    edge: () => { tone(180, 90, 0.12, 0.22); tone(2400, 1800, 0.03, 0.03, 'triangle'); },
+    whisk
+  };
+  let atEdge = s.x <= MIN || s.x >= MAX;
+  function edgeCheck() {
+    const now = s.x <= MIN + 0.0005 || s.x >= MAX - 0.0005;
+    if (now && !atEdge && ac) sound.edge();
+    atEdge = now;
+  }
 
   function render() {
     const w = curtain.clientWidth, h = curtain.clientHeight;
@@ -1410,6 +1454,7 @@ for (const el of wtSamples) {
     const C = Math.max(X - w * 0.14, Math.min(X + w * 0.14, s.c * w)); // cap the bend
     const d = `M ${X.toFixed(2)} 0 Q ${C.toFixed(2)} ${(h / 2).toFixed(2)} ${X.toFixed(2)} ${h}`;
     path.setAttribute('d', d);
+    path.style.opacity = s.x < 0.01 || s.x > 0.99 ? '0' : ''; // no divider drawn along the card's own edge
     night.style.clipPath = `path("${d} L ${w} ${h} L ${w} 0 Z")`;
     const pct = (s.x * 100).toFixed(2) + '%';
     curtainCard.style.setProperty('--split', pct);
@@ -1435,6 +1480,7 @@ for (const el of wtSamples) {
       s.c += s.cv;
     }
     render();
+    edgeCheck();
     if (s.dragging || s.goal !== null || Math.abs(s.x - s.c) > 0.0005 || Math.abs(s.cv) > 0.0005) s.raf = requestAnimationFrame(frame);
     else { s.c = s.x; render(); }
   }
@@ -1450,6 +1496,8 @@ for (const el of wtSamples) {
     curtainCard.classList.add('dragging'); curtain.classList.add('dragging'); curtainBar.classList.add('dragging');
     target.setPointerCapture(e.pointerId);
     s.x = clamp(fromPointer(e)); s.lastX = s.x; s.lastT = e.timeStamp; s.vel = 0;
+    atEdge = s.x <= MIN || s.x >= MAX; // pressing at an edge is not arriving at it
+    sound.grab();
     kick();
   }
   function moveDrag(e) {
@@ -1464,7 +1512,10 @@ for (const el of wtSamples) {
     s.dragging = false;
     curtainCard.classList.remove('dragging'); curtain.classList.remove('dragging'); curtainBar.classList.remove('dragging');
     const fresh = e && e.timeStamp - s.lastT < 80;
-    if (!RM.matches && fresh && Math.abs(s.vel) > 0.0012) s.goal = s.vel > 0 ? MAX : MIN; // flick
+    if (!RM.matches && fresh && Math.abs(s.vel) > 0.0012) { // flick: glide to the edge
+      s.goal = s.vel > 0 ? MAX : MIN;
+      if (Math.abs(s.goal - s.x) > 0.02) sound.whisk(s.vel > 0 ? 1 : -1); else sound.drop();
+    } else sound.drop();
     kick();
   }
   for (const el of [curtain, curtainBar]) {
@@ -1474,9 +1525,10 @@ for (const el of wtSamples) {
     el.addEventListener('pointercancel', endDrag);
   }
   curtainBar.addEventListener('keydown', (e) => {
-    const step = e.key === 'ArrowLeft' ? -0.05 : e.key === 'ArrowRight' ? 0.05 : 0;
+    const step = e.key === 'ArrowLeft' ? -0.05 : e.key === 'ArrowRight' ? 0.05 : e.key === 'Home' ? -1 : e.key === 'End' ? 1 : 0;
     if (!step) return;
     e.preventDefault();
+    audio();
     s.goal = clamp((s.goal ?? s.x) + step);
     if (RM.matches) { s.x = s.goal; s.goal = null; }
     kick();
