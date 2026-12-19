@@ -17,10 +17,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "fonttools[woff]" uharfbuzz skia-pathops
+      - run: python3 -m unittest discover -s tools -p 'test_*.py'
       - run: python3 tools/check_fonts.py
+      - run: python3 tools/check_font_manifest.py
+      - run: python3 tools/check_font_pairs.py
+      - run: python3 tools/check_shaping.py
 
   fontbakery:
-    name: Font Bakery universal profile (report only)
+    name: Font Bakery ${{ matrix.family }} (report only)
+    # Universal profile compares all supplied files as members of ONE family.
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [Halden, HaldenDark, HaldenDisplay, HaldenDisplayDark]
+    env:
+      FAMILY: ${{ matrix.family }}
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -28,10 +39,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install fontbakery
-      - run: fontbakery check-universal --succinct --loglevel WARN --html fontbakery.html webfonts/Halden-*.woff2 webfonts/HaldenDisplay-*.woff2 webfonts/HaldenDark-*.woff2 webfonts/HaldenDisplayDark-*.woff2
+      - run: pip install fontbakery "fonttools[woff]"
+      - name: Check the Latin web cuts as temporary TrueType files
+        shell: bash
+        run: |
+          # The universal profile ignores .woff2 inputs. Decode copies outside the checkout.
+          out="$(mktemp -d)"
+          for font in webfonts/"$FAMILY"-*.woff2; do
+            name="$(basename "$font" .woff2)"
+            python3 -m fontTools.ttLib.woff2 decompress "$font" -o "$out/$name.ttf"
+          done
+          fontbakery check-universal --succinct --loglevel WARN --html fontbakery.html "$out"/*.ttf
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fontbakery-report
+          name: fontbakery-report-${{ matrix.family }}
           path: fontbakery.html
