@@ -24,7 +24,14 @@ jobs:
       - run: python3 tools/check_shaping.py
 
   fontbakery:
-    name: Font Bakery universal profile (report only)
+    name: Font Bakery ${{ matrix.family }} (report only)
+    # Universal profile compares all supplied files as members of ONE family.
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [Halden, HaldenDark, HaldenDisplay, HaldenDisplayDark]
+    env:
+      FAMILY: ${{ matrix.family }}
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -38,7 +45,7 @@ jobs:
         run: |
           # The universal profile ignores .woff2 inputs. Decode copies outside the checkout.
           out="$(mktemp -d)"
-          for font in webfonts/Halden-*.woff2 webfonts/HaldenDisplay-*.woff2 webfonts/HaldenDark-*.woff2 webfonts/HaldenDisplayDark-*.woff2; do
+          for font in webfonts/"$FAMILY"-*.woff2; do
             name="$(basename "$font" .woff2)"
             python3 -m fontTools.ttLib.woff2 decompress "$font" -o "$out/$name.ttf"
           done
@@ -46,5 +53,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: fontbakery-report
+          name: fontbakery-report-${{ matrix.family }}
           path: fontbakery.html
