@@ -34,4 +34,6 @@ python3 scripts/embed_specimen_fonts.py
 python3 tools/check_fonts.py
 ```
 
+`embed_specimen_fonts.py` also cuts the Halden SC characters the specimen page shows into `assets/specimen/` and declares them in `index.html`. Run it again whenever the page's text changes: the page loads `fonts-sc.css` only when an editable sample takes focus, so a new character outside the page subsets and the `fonts.css` slices would show in a system font. `tools/test_specimen_subsets.py` checks this.
+
 The scanner in `digit_spacing.py` measures all 100 proportional pairs. It caps white space at 0.32 em per scanline so that open contours have a bounded effect. For Medium previews, use `--preview 0.5`, `--preview 1` or `--preview 1.5` with separate output directories. The standard build uses the middle setting.
