@@ -362,7 +362,7 @@ class CheckCssTests(unittest.TestCase):
         with open(cf.__file__, encoding="utf-8") as fh:
             src = fh.read()
         self.assertIn("for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, "
-                      "check_fraction_four, check_one_point, check_display_spacing):", src)
+                      "check_fraction_four, check_one_point, check_display_spacing, check_stable_one):", src)
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "fonts.css")) and os.path.exists(os.path.join(ROOT, "fonts-sc.css")),

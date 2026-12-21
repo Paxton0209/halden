@@ -3,8 +3,8 @@ Run from the repository root after build_latin.py and build_sc.py."""
 import json, gzip
 from fontTools.ttLib import TTFont
 from fontTools import subset
-V='1.2.8'
-CACHE_VERSION='3.2.9'
+V='1.2.11'
+CACHE_VERSION='3.2.12'
 WT={'Regular':400,'Medium':500,'SemiBold':600}
 import os
 HMI={int(x,16) for x in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hmi_charset.txt')).read().split()}
@@ -21,8 +21,7 @@ css=[f"""/* Halden {V} web fonts
    (OLED night grade: uniform ~5% stroke reduction; advance widths and kerning identical to the day cut).
    Every family is split by script with unicode-range, so a page downloads only what it renders.
    Chinese: this file includes the first two Halden SC / Halden SC Dark slices: CJK punctuation, the original
-   622-character cockpit vocabulary and the most frequent Han characters (1,200 in all, about 89% of running
-   text). Add fonts-sc.css for all 27,883 characters.
+   622-character cockpit vocabulary and the most frequent Han characters (1,216 in all). Add fonts-sc.css for all 27,887 code points.
    Tabular figures: font-variant-numeric: tabular-nums (all digits share one advance width). */
 """]
 for fam,base in [('Halden','Halden'),('Halden Display','HaldenDisplay'),('Halden Dark','HaldenDark'),('Halden Display Dark','HaldenDisplayDark')]:
@@ -31,7 +30,7 @@ for fam,base in [('Halden','Halden'),('Halden Display','HaldenDisplay'),('Halden
             css.append(face(fam,f'webfonts/latin/{base}-{w}.{name}.woff2',wt,rng))
 R={(b,w):json.load(open(f'build/sc_ranges_{b}-{w}.json')) for b in ['HaldenSC','HaldenSCDark'] for w in WT}
 SCF=[('Halden SC','HaldenSC'),('Halden SC Dark','HaldenSCDark')]
-sc=[f"""/* Halden SC {V}: complete Simplified Chinese for Halden SC and Halden SC Dark (27,883 characters per weight).
+sc=[f"""/* Halden SC {V}: complete Simplified Chinese for Halden SC and Halden SC Dark (27,887 code points per weight).
    Use together with fonts.css, which already holds slices 0-1; the two files never overlap.
    Slices are ordered by character frequency, so typical UI text downloads only the first two or three.
    Han glyphs based on Source Han Sans CN (SIL OFL 1.1). */
