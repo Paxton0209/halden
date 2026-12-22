@@ -77,3 +77,13 @@ Use a separate 1.2.10 checkout for BASE. Run
 the Latin slice loop, specimen embedding and checks above. The SC
 inventory and CSS ranges have not changed. The desktop Display files
 come from the full Display web fonts before slicing.
+
+## Rebuild 1.2.12 from 1.2.11
+
+Use an unmodified v1.2.11 checkout for BASE and a separate v1.2.12 working tree.
+Run `python3 tools/build/nonnegative.py "$BASE" .` after the previous build.
+The final pass removes negative pair advances, including contextual punctuation
+trims, from all desktop and web fonts. It checks each positive value after saving.
+The opt-in halt feature, combining marks, glyph advances and unit substitutions
+are independent. Rebuild the embedded specimen with
+`python3 scripts/embed_specimen_fonts.py` and run the checks above.
