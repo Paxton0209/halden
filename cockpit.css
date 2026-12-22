@@ -1,0 +1,48 @@
+/* Optional roles. Load after fonts.css and fonts-sc.css.
+   Apply .halden-cockpit to a parent, with data-theme="dark" for night use. */
+.halden-cockpit {
+  --hd-text: "Halden";
+  --hd-display: "Halden Display";
+  --hd-han: "Halden SC";
+  font-family: var(--hd-text), var(--hd-han), sans-serif;
+  letter-spacing: normal;
+  text-autospace: normal;
+  text-spacing-trim: normal;
+}
+.halden-cockpit[data-theme="dark"] {
+  --hd-text: "Halden Dark";
+  --hd-display: "Halden Display Dark";
+  --hd-han: "Halden SC Dark";
+}
+.halden-cockpit:lang(zh), .halden-cockpit [lang|="zh"] {
+  font-family: var(--hd-han), var(--hd-text), sans-serif;
+  text-spacing-trim: trim-start;
+}
+.halden-cockpit [lang|="en"] {
+  font-family: var(--hd-text), var(--hd-han), sans-serif;
+  text-spacing-trim: normal;
+}
+.halden-cockpit .hd-clock, .halden-cockpit .hd-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.halden-cockpit .hd-speed {
+  font-family: var(--hd-display), var(--hd-han), sans-serif;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-inline-size: 3ch;
+  text-align: center;
+  white-space: nowrap;
+}
+.halden-cockpit .hd-speed-inline { text-align: end; }
+.halden-cockpit .hd-speed-stack {
+  display: inline-grid;
+  justify-items: center;
+}
+/* Keep existing explicit two-storey labels compatible. */
+.halden-cockpit .hd-label-alt { font-feature-settings: "cv11" 1; }
+.halden-cockpit .hd-id {
+  font-feature-settings: "cv08" 1, "zero" 1;
+  font-variant-ligatures: none;
+  text-autospace: no-autospace;
+}

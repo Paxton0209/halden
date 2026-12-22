@@ -15,6 +15,7 @@ Fails (exit 1) when any of these regress:
   7. the ¼ denominator uses the closed 4
   8. tabular 1 before a decimal point: 21.5 keeps the width of 22.5 and no wide gap opens after the 1
   9. Display proportional pair advances match across grades, tabular advances stay at 1.207 values
+ 10. the first two digits of 110–119 retain their ink positions
 Requires: fonttools[woff], uharfbuzz, skia-pathops
 """
 import glob, io, itertools, os, re, sys
@@ -648,9 +649,41 @@ def check_display_spacing():
             fail(f"{weight}: missing proportional kerning for 120")
 
 
+
+def check_stable_one():
+    import uharfbuzz as hb
+    print("10. tabular 1 in changing speed readouts")
+    for path in latin_files() + sorted(glob.glob("webfonts/latin/*.latin.woff2")):
+        font = hb_font(path)
+        features = {} if "Display" in path else {"tnum": True}
+        reference = None
+        for suffix in ("", " km/h"):
+            positions = set()
+            for speed in range(110, 120):
+                buf = hb.Buffer()
+                buf.add_str(str(speed) + suffix)
+                buf.guess_segment_properties()
+                hb.shape(font, buf, features)
+                x = 0
+                edges = []
+                for info, pos in zip(buf.glyph_infos[:3], buf.glyph_positions[:3]):
+                    bounds = font.get_glyph_extents(info.codepoint)
+                    edges.append(x + pos.x_offset + bounds.x_bearing)
+                    x += pos.x_advance
+                positions.add((edges[0], edges[1], x))
+                # A trailing space selects the half-shifted final 1 for unit spacing.
+                # Only the bare speed should have three symmetric stems.
+                if speed == 111 and not suffix and abs((edges[1] - edges[0]) - (edges[2] - edges[1])) > 2:
+                    fail(f"{path}: unequal intervals in 111{suffix}: {edges}")
+            if reference is None:
+                reference = positions
+            if len(positions) != 1 or positions != reference:
+                fail(f"{path}: unstable 110–119{suffix}: {sorted(positions)}")
+
+
 if __name__ == "__main__":
     os.chdir(ROOT)  # here rather than at import, so tests can import this module
-    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four, check_one_point, check_display_spacing):
+    for step in (check_tnum, check_pairs, check_meta, check_css, check_outlines, check_typography, check_fraction_four, check_one_point, check_display_spacing, check_stable_one):
         step()
     print(f"\n{len(errors)} problem(s)")
     sys.exit(1 if errors else 0)

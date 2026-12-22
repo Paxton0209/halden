@@ -6,7 +6,7 @@ flag side. calt now swaps one.tf for a copy shifted inside its own cell (advance
   digit on the right only       -> one.tf.or  pulled toward the right neighbour (14, 10)
   ...with a separator (. , space ° %) on the other side -> one.tf.olh / one.tf.orh, half way,
   so 21.5 and 21 km do not open a hole after the 1; next to a colon the 1 stays optically centred
-  (11:11); a 1 between a pulled-in 1 and another digit keeps the plain centre (118)
+  (11:11). The middle 1 stays optically centred throughout 110–119.
 Shifts are solved per font with the optical-gap model in digit_spacing.py, calibrated so that
 Inter's own HH, HO and OO measure equal. The median of all tabular pairs without 1 is the target.
 Usage: fix_tab_ones.py FONT [FONT ...]"""
@@ -98,12 +98,10 @@ def fix(path):
     seps = [n for n in order if n.split(".")[0] in ("space", "uni00A0", "uni202F", "period", "comma",
                                                     "degree", "percent", "uni2103", "uni2109")]
     colons = [n for n in order if n.split(".")[0] == "colon"]
-    not1 = [n for n in digits if not n.startswith("one")]
     fea = f"""
 @DIG = [{' '.join(digits)}];
 @SEP = [{' '.join(seps)}];
 @COLON = [{' '.join(colons)}];
-@DIGN1 = [{' '.join(not1)}];
 lookup ONE_OC {{ sub one.tf by one.tf.oc; }} ONE_OC;
 lookup ONE_OL {{ sub one.tf by one.tf.ol; }} ONE_OL;
 lookup ONE_OR {{ sub one.tf by one.tf.or; }} ONE_OR;
@@ -111,7 +109,6 @@ lookup ONE_OLH {{ sub one.tf by one.tf.olh; }} ONE_OLH;
 lookup ONE_ORH {{ sub one.tf by one.tf.orh; }} ONE_ORH;
 feature calt {{
   lookup TAB_ONES2 {{
-    ignore sub [one.tf.or one.tf.orh] one.tf' @DIGN1;
     sub @DIG one.tf' lookup ONE_OC @DIG;
     sub @DIG one.tf' lookup ONE_OC @COLON;
     sub @DIG one.tf' lookup ONE_OLH @SEP;

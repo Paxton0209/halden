@@ -8,6 +8,7 @@ Use: UI and automotive HMI. Scripts: Latin, Cyrillic, Greek, Vietnamese, Simplif
 
 Files:
   Desktop: ttf/Halden-{Regular,Medium,SemiBold}.ttf (Latin + Simplified Chinese in one family)
+  Desktop Display: desktop-display/HaldenDisplay-{Regular,Medium,SemiBold}.ttf (Latin and numerals)
   Web, Latin: webfonts/{Halden,HaldenDisplay,HaldenDark,HaldenDisplayDark}-{Regular,Medium,SemiBold}.woff2,
     sliced by script in webfonts/latin/
   Web, Chinese: webfonts/sc/{HaldenSC,HaldenSCDark}-{Regular,Medium,SemiBold}.{0-21}.woff2 (sliced by frequency);
@@ -18,6 +19,23 @@ Files:
 
 ChangeLog
 ---------
+2026-12-21 (version 1.211, desktop and web v1.2.11)
+  Default to double-storey Latin a in Text, retain single-storey a in
+  Display and as ss09 in Text. Centre tabular 1 next to the time colon.
+  Open the gap below the dot in 今 and 令 components where needed.
+  Supply desktop Display weights and centred and inline speed styles.
+
+2026-12-21 (version 1.210, desktop and web v1.2.10)
+  Match unit tokens instead of single-letter prefixes in calt. Preserve
+  regular word spacing for AM, PM and short English words. Align the
+  Chinese dash to the ellipsis and close the OLED seam. Move 16 Han
+  characters from later web slices to slice 1 without changing outlines.
+
+2026-12-21 (version 1.209, desktop and web v1.2.9)
+  Keep an interior tabular 1 at its optical centre throughout 110–119.
+  Remove the exception for a leading 1 followed by 1 and a non-1 digit.
+  Preserve end-digit spacing, glyph outlines and advance widths.
+
 2026-12-17 (version 1.208, desktop and web v1.2.8)
   Opened the sidebearings of Display proportional figures in all three
   weights and adjusted digit pairs against the optical gaps of Halden Text.

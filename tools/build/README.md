@@ -37,3 +37,43 @@ python3 tools/check_fonts.py
 `embed_specimen_fonts.py` also cuts the Halden SC characters the specimen page shows into `assets/specimen/` and declares them in `index.html`. Run it again whenever the page's text changes: the page loads `fonts-sc.css` only when an editable sample takes focus, so a new character outside the page subsets and the `fonts.css` slices would show in a system font. `tools/test_specimen_subsets.py` checks this.
 
 The scanner in `digit_spacing.py` measures all 100 proportional pairs. It caps white space at 0.32 em per scanline so that open contours have a bounded effect. For Medium previews, use `--preview 0.5`, `--preview 1` or `--preview 1.5` with separate output directories. The standard build uses the middle setting.
+
+## Rebuild 1.2.9 from 1.2.8
+
+Run the 1.2.8 command block above with a clean 1.2.8 source tree in
+`$BASE` and replace the first command with
+`python3 tools/build/stable_one.py "$BASE" .`. This removes the old
+exception in compiled fonts. Fresh builds use the updated rule in
+`fix_tab_ones.py`. Both CSS files retain the previous ranges with cache key
+3.2.10. The shaping check compares ink positions as well as advances.
+
+## Rebuild 1.2.10 from 1.2.9
+
+Start with this checkout and a separate clean 1.2.9 checkout in `$BASE`.
+The new incremental step reads previously built desktop, Latin and SC
+fonts. It updates the unit lookup, aligns the Chinese dash, promotes
+the missing Han characters from `cockpit_zh.txt` into slice 1, updates
+the version and recalculates CSS ranges. It leaves the legacy SC
+standalone vocabulary intact. No SC masters are needed.
+
+```sh
+python3 tools/build/bilingual.py "$BASE" .
+for font in webfonts/Halden-*.woff2 webfonts/HaldenDark-*.woff2 webfonts/HaldenDisplay-*.woff2 webfonts/HaldenDisplayDark-*.woff2
+do
+  python3 tools/build/build_latin.py "$font" webfonts/latin
+done
+python3 scripts/embed_specimen_fonts.py
+python3 -m unittest discover -s tools
+for check in check_fonts check_font_manifest check_font_pairs check_shaping
+do
+  python3 tools/$check.py
+done
+```
+
+## Rebuild 1.2.11 from 1.2.10
+
+Use a separate 1.2.10 checkout for BASE. Run
+`python3 tools/build/reading.py "$BASE" .` in the new tree, then repeat
+the Latin slice loop, specimen embedding and checks above. The SC
+inventory and CSS ranges have not changed. The desktop Display files
+come from the full Display web fonts before slicing.
